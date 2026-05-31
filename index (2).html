@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>יולדות נאות פרס</title>
+<style>
+:root {
+  --pink:#db2777; --pink-light:#fce7f3;
+  --green:#16a34a; --green-light:#dcfce7;
+  --blue:#1a56db; --blue-light:#e8f0fe;
+  --amber:#d97706; --amber-light:#fef3c7;
+  --g50:#f9fafb; --g100:#f3f4f6; --g200:#e5e7eb;
+  --g300:#d1d5db; --g400:#9ca3af; --g500:#6b7280;
+  --g600:#4b5563; --g700:#374151; --g800:#1f2937; --g900:#111827;
+  --r:14px; --sh:0 1px 3px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--g100);color:var(--g900);font-size:15px;line-height:1.5;min-height:100vh;direction:rtl}
+
+#app-header{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--g200);padding:12px 16px 0}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.header-title{font-size:17px;font-weight:700}
+.header-sub{font-size:12px;color:var(--g500)}
+.header-actions{display:flex;gap:6px}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:none;background:var(--g100);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:19px}
+.icon-btn:active{background:var(--g200)}
+
+.search-wrap{position:relative;margin-bottom:8px}
+#search-input{width:100%;padding:9px 36px 9px 12px;border:1px solid var(--g200);border-radius:10px;background:var(--g50);font-size:14px;outline:none;direction:rtl}
+#search-input:focus{border-color:var(--pink);background:#fff}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--g400)}
+
+.tabs{display:flex;border-top:1px solid var(--g200)}
+.tab{flex:1;padding:10px 0;text-align:center;font-size:14px;font-weight:600;color:var(--g500);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent}
+.tab.active{color:var(--pink);border-bottom-color:var(--pink)}
+.tab .tc{display:inline-block;margin-right:4px;background:var(--g200);color:var(--g600);border-radius:10px;font-size:11px;padding:1px 7px;font-weight:700}
+.tab.active .tc{background:var(--pink-light);color:var(--pink)}
+
+#stats-bar{display:flex;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--g100)}
+.stat-pill{flex:1;background:var(--g50);border-radius:10px;padding:8px;text-align:center}
+.stat-pill .val{font-size:18px;font-weight:700;display:block}
+.stat-pill .lbl{font-size:11px;color:var(--g500)}
+.stat-pill.s-coming{background:var(--green-light)}
+.stat-pill.s-coming .val{color:var(--green)}
+.stat-pill.s-pending{background:var(--amber-light)}
+.stat-pill.s-pending .val{color:var(--amber)}
+
+/* SYNC STATUS BAR */
+#sync-bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 16px;font-size:12px;background:var(--g50);border-bottom:1px solid var(--g100);color:var(--g500)}
+#sync-bar.syncing{background:var(--amber-light);color:var(--amber)}
+#sync-bar.error{background:var(--pink-light);color:var(--pink)}
+#sync-bar.ok{background:var(--green-light);color:var(--green)}
+
+/* SETUP BANNER */
+#setup-banner{background:var(--amber-light);border:1.5px solid #fcd34d;border-radius:12px;margin:12px 16px;padding:14px;font-size:13px;line-height:1.7}
+#setup-banner strong{color:var(--amber);display:block;font-size:14px;margin-bottom:4px}
+#setup-banner input{width:100%;margin-top:8px;padding:9px 12px;border:1px solid var(--g300);border-radius:8px;font-size:13px;direction:ltr;outline:none}
+#setup-banner input:focus{border-color:var(--blue)}
+#setup-banner button{width:100%;margin-top:8px;padding:10px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer}
+
+#contact-list{padding:8px 16px 100px;display:flex;flex-direction:column;gap:8px}
+.empty-msg{text-align:center;padding:48px 20px;color:var(--g400);font-size:14px;line-height:2}
+
+.contact-card{background:#fff;border-radius:var(--r);border:1px solid var(--g200);overflow:hidden;box-shadow:var(--sh)}
+.contact-card.coming{border-color:#bbf7d0}
+.card-main{display:flex;align-items:center;gap:12px;padding:13px 14px}
+.avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex-shrink:0}
+.card-info{flex:1;min-width:0}
+.contact-name{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contact-meta{margin-top:3px}
+.status-badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:600}
+.sb-pending{background:var(--amber-light);color:var(--amber)}
+.sb-coming{background:var(--green-light);color:var(--green)}
+
+.card-actions{display:flex;border-top:1px solid var(--g100)}
+.action-btn{flex:1;padding:10px 4px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--g500);border-left:1px solid var(--g100)}
+.action-btn:first-child{border-left:none}
+.action-btn:active{background:var(--g50)}
+.action-btn .bi{font-size:20px}
+.action-btn.wa-btn .bi{color:#25D366}
+.action-btn.confirm-btn .bi{color:var(--green)}
+.action-btn.restore-btn .bi{color:var(--pink)}
+.action-btn.copy-btn .bi{color:var(--blue)}
+.action-btn.del-btn .bi{color:var(--g400)}
+.action-btn:disabled{opacity:.3;pointer-events:none}
+
+/* SPINNER */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.sheet-overlay{display:none;position:fixed;inset:0;z-index:200}
+.sheet-overlay.open{display:flex;flex-direction:column;justify-content:flex-end}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.sheet-body{position:relative;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 32px;z-index:1;max-height:92vh;overflow-y:auto}
+.sheet-handle{width:36px;height:4px;background:var(--g200);border-radius:2px;margin:0 auto 14px}
+.sheet-title{font-size:16px;font-weight:700;margin-bottom:12px;text-align:center}
+.hint{font-size:12px;color:var(--g500);margin-bottom:8px;line-height:1.6}
+.hint code{background:var(--g100);padding:1px 6px;border-radius:4px}
+textarea.msg-box{width:100%;min-height:150px;border:1px solid var(--g200);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;direction:rtl;resize:none;outline:none;line-height:1.7;background:var(--g50);margin-bottom:10px}
+textarea.msg-box:focus{border-color:var(--pink);background:#fff}
+.preview-box{background:var(--green-light);border:1px solid #bbf7d0;border-radius:10px;padding:12px;font-size:13px;line-height:1.7;color:#145a32;margin-bottom:14px;white-space:pre-wrap}
+.preview-lbl{font-size:12px;color:var(--g500);margin-bottom:5px}
+.img-note{font-size:12px;color:var(--g500);background:var(--amber-light);border-radius:8px;padding:8px 10px;line-height:1.5;margin-bottom:14px}
+.btn-save{width:100%;padding:13px;background:var(--pink);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}
+.btn-cancel{width:100%;padding:11px;background:none;color:var(--g500);border:1px solid var(--g200);border-radius:12px;font-size:14px;cursor:pointer;margin-top:8px}
+.field-label{font-size:13px;color:var(--g600);display:block;margin-bottom:4px}
+.field-input{width:100%;padding:10px 12px;border:1px solid var(--g200);border-radius:10px;font-size:15px;outline:none;font-family:inherit;margin-bottom:12px}
+.field-input:focus{border-color:var(--pink)}
+
+#broadcast-btn{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:90;background:var(--pink);color:#fff;border:none;border-radius:24px;padding:13px 22px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(219,39,119,.35);display:flex;align-items:center;gap:8px}
+
+#toaster{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:300;background:var(--g900);color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#toaster.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="app-header">
+  <div class="header-top">
+    <div>
+      <div class="header-title">🍼 יולדות נאות פרס</div>
+      <div class="header-sub" id="header-sub">מתחבר...</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" style="background:var(--pink-light)" onclick="openTemplate()" title="עריכת הודעה">✏️</button>
+      <button class="icon-btn" style="background:var(--green-light)" onclick="openAdd()" title="הוסף איש קשר">➕</button>
+      <button class="icon-btn" style="background:var(--blue-light)" onclick="exportData()" title="ייצוא לאקסל">📤</button>
+      <button class="icon-btn" onclick="loadContacts()" title="רענן">🔄</button>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <input id="search-input" type="search" placeholder="חיפוש לפי שם..." oninput="render()">
+    <span class="search-icon">🔍</span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tab-pending" onclick="switchTab('pending')">ממתינות <span class="tc" id="cnt-pending">0</span></button>
+    <button class="tab" id="tab-coming" onclick="switchTab('coming')">מגיעות ✅ <span class="tc" id="cnt-coming">0</span></button>
+  </div>
+</div>
+
+<div id="sync-bar">⏳ מתחבר לגוגל...</div>
+
+<div id="stats-bar">
+  <div class="stat-pill"><span class="val" id="st-total">—</span><span class="lbl">סה״כ</span></div>
+  <div class="stat-pill s-coming"><span class="val" id="st-coming">—</span><span class="lbl">מגיעות</span></div>
+  <div class="stat-pill s-pending"><span class="val" id="st-pending">—</span><span class="lbl">ממתינות</span></div>
+</div>
+
+<!-- SETUP BANNER – מוצג רק אם אין URL -->
+<div id="setup-banner" style="display:none">
+  <strong>⚙️ הגדרה ראשונית – חיבור לגוגל שיטס</strong>
+  אחרי שפרסמת את ה-Apps Script, הדבק כאן את ה-URL:
+  <input type="url" id="script-url-input" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr">
+  <button onclick="saveScriptUrl()">💾 שמור וחבר</button>
+</div>
+
+<div id="contact-list"></div>
+
+<button id="broadcast-btn" onclick="openTemplate()">✏️ ערוך והשלח הודעה</button>
+
+<!-- TEMPLATE SHEET -->
+<div class="sheet-overlay" id="template-sheet">
+  <div class="sheet-backdrop" onclick="closeTemplate()"></div>
+  <div class="sheet-body">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">✏️ הודעת WhatsApp לאירוע</div>
+    <div class="hint">השתמש ב-<code>{{שם}}</code> לשם הפרטי.</div>
+    <textarea class="msg-box" id="template-textarea" oninput="updatePreview()"></textarea>
+    <div class="preview-lbl">תצוגה מקדימה:</div>
+    <div class="preview-box" id="template-preview"></div>
+    <div class="img-note">⚠️ לצירוף תמונה: לחץ 📋 "העתק" בכרטיס, פתח WhatsApp ידנית, הדבק וצרף תמונה.</div>
+    <button class="btn-save" onclick="saveTemplate()">💾 שמור הודעה</button>
+    <button class="btn-cancel" onclick="closeTemplate()">ביטול</button>
+  </div>
+</div>
+
+<!-- ADD CONTACT SHEET -->
+<div class="sheet-overlay" id="add-sheet">
+  <div class="sheet-backdrop" onclick="closeAdd()"></div>
+  <div class="sheet-body">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">➕ הוסף איש קשר</div>
+    <button id="picker-btn" onclick="pickFromContacts()" style="width:100%;padding:13px;background:var(--green-light);color:var(--green);border:1.5px solid #bbf7d0;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:14px;display:none;align-items:center;justify-content:center;gap:8px">
+      📱 בחר מאנשי הקשר (מרובה)
+    </button>
+    <div id="picker-divider" style="text-align:center;font-size:12px;color:var(--g400);margin-bottom:14px;display:none">— או הקלד ידנית —</div>
+    <label class="field-label">שם מלא</label>
+    <input class="field-input" id="add-name" type="text" placeholder="לדוגמה: שרה כהן" style="direction:rtl">
+    <label class="field-label">מספר טלפון</label>
+    <input class="field-input" id="add-phone" type="tel" placeholder="05X-XXXXXXX" style="direction:ltr">
+    <button class="btn-save" onclick="saveNewContact()">➕ הוסף לרשימה</button>
+    <button class="btn-cancel" onclick="closeAdd()">ביטול</button>
+  </div>
+</div>
+
+<div id="toaster"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ══════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════
+let SCRIPT_URL = localStorage.getItem('yoldot_script_url') || '';
+let waTemplate = localStorage.getItem('yoldot_template') ||
+`שלום {{שם}} 💕\nאני הרב שלומי מבית חב״ד נאות פרס.\nרצינו להזמין אותך לאירוע מיוחד שאנחנו מכינים.\nנשמח לראותך! 🌸`;
+
+// ══════════════════════════════════
+//  STATE
+// ══════════════════════════════════
+let contacts = [];
+let currentTab = 'pending';
+let isSyncing = false;
+
+// ══════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════
+const COLORS=['#db2777','#16a34a','#7c3aed','#d97706','#0891b2','#dc2626','#059669','#1a56db'];
+function colorFor(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))&0xffffffff;return COLORS[Math.abs(h)%COLORS.length];}
+function initials(n){const p=n.trim().split(' ');return p.length>=2?p[0][0]+p[1][0]:p[0][0]||'?';}
+function firstName(n){return n.trim().split(' ')[0]||n;}
+function fmtPhone(p){return String(p).replace(/\D/g,'');}
+function intlPhone(p){const n=fmtPhone(p);return n.startsWith('0')?'972'+n.slice(1):n;}
+
+// ══════════════════════════════════
+//  SYNC BAR
+// ══════════════════════════════════
+function setSyncBar(state, msg){
+  const el = document.getElementById('sync-bar');
+  el.className = 'sync-bar ' + (state||'');
+  el.innerHTML = msg;
+}
+
+// ══════════════════════════════════
+//  API CALLS
+// ══════════════════════════════════
+async function api(params){
+  if(!SCRIPT_URL) throw new Error('no_url');
+  const url = SCRIPT_URL + '?' + new URLSearchParams(params);
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('network');
+  return res.json();
+}
+
+async function loadContacts(){
+  if(!SCRIPT_URL){
+    document.getElementById('setup-banner').style.display = 'block';
+    setSyncBar('error', '⚙️ נדרש חיבור לגוגל שיטס');
+    return;
+  }
+  setSyncBar('syncing', '<span class="spinner"></span> &nbsp;מסנכרן עם גוגל...');
+  try {
+    const data = await api({action:'getAll'});
+    contacts = data.map((c,i)=>({...c, id:'C'+i}));
+    render();
+    setSyncBar('ok', '✅ מסונכרן');
+    setTimeout(()=>setSyncBar('',''),3000);
+    document.getElementById('setup-banner').style.display = 'none';
+  } catch(e){
+    setSyncBar('error', '⚠️ שגיאת חיבור – בדוק URL');
+  }
+}
+
+// ══════════════════════════════════
+//  SETUP
+// ══════════════════════════════════
+function saveScriptUrl(){
+  const url = document.getElementById('script-url-input').value.trim();
+  if(!url.startsWith('https://script.google.com')){
+    toast('⚠️ URL לא תקין'); return;
+  }
+  SCRIPT_URL = url;
+  localStorage.setItem('yoldot_script_url', url);
+  document.getElementById('setup-banner').style.display = 'none';
+  loadContacts();
+}
+
+// ══════════════════════════════════
+//  TABS / RENDER
+// ══════════════════════════════════
+function switchTab(tab){
+  currentTab=tab;
+  document.getElementById('tab-pending').classList.toggle('active',tab==='pending');
+  document.getElementById('tab-coming').classList.toggle('active',tab==='coming');
+  render();
+}
+
+function render(){
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  const comingCount = contacts.filter(c=>c.coming).length;
+  const pendingCount = contacts.filter(c=>!c.coming).length;
+  document.getElementById('cnt-pending').textContent = pendingCount;
+  document.getElementById('cnt-coming').textContent = comingCount;
+  document.getElementById('st-total').textContent = contacts.length||'—';
+  document.getElementById('st-coming').textContent = comingCount||'—';
+  document.getElementById('st-pending').textContent = pendingCount||'—';
+  document.getElementById('header-sub').textContent = `${contacts.length} נשים • ${comingCount} אישרו הגעה`;
+
+  let list = contacts.filter(c=>{
+    if(q && !c.name.toLowerCase().includes(q)) return false;
+    return currentTab==='coming' ? c.coming : !c.coming;
+  });
+
+  const container = document.getElementById('contact-list');
+  if(!list.length){
+    container.innerHTML=`<div class="empty-msg">${currentTab==='coming'?'😊 אף אחת לא אישרה עדיין':'🎉 כולן אישרו הגעה!'}</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(c=>{
+    const color = colorFor(c.name);
+    const ini = initials(c.name);
+    const actionsHTML = c.coming
+      ? `<button class="action-btn wa-btn" onclick="sendWA('${c.id}')"><span class="bi">💬</span><span>וואטסאפ</span></button>
+         <button class="action-btn copy-btn" onclick="copyMsg('${c.id}')"><span class="bi">📋</span><span>העתק</span></button>
+         <button class="action-btn restore-btn" onclick="toggleComing('${c.id}')"><span class="bi">↩️</span><span>הסר</span></button>
+         ${c.added?`<button class="action-btn del-btn" onclick="deleteContact('${c.id}')"><span class="bi">🗑️</span><span>מחק</span></button>`:''}`
+      : `<button class="action-btn wa-btn" onclick="sendWA('${c.id}')"><span class="bi">💬</span><span>וואטסאפ</span></button>
+         <button class="action-btn copy-btn" onclick="copyMsg('${c.id}')"><span class="bi">📋</span><span>העתק</span></button>
+         <button class="action-btn confirm-btn" onclick="toggleComing('${c.id}')"><span class="bi">✅</span><span>מגיעה!</span></button>
+         ${c.added?`<button class="action-btn del-btn" onclick="deleteContact('${c.id}')"><span class="bi">🗑️</span><span>מחק</span></button>`:''}`;
+
+    return `<div class="contact-card ${c.coming?'coming':''}" id="card-${c.id}">
+      <div class="card-main">
+        <div class="avatar" style="background:${color}22;color:${color}">${ini}</div>
+        <div class="card-info">
+          <div class="contact-name">${c.name}</div>
+          <div class="contact-meta">
+            <span class="status-badge ${c.coming?'sb-coming':'sb-pending'}">${c.coming?'✅ מגיעה':'⏳ טרם אישרה'}</span>
+          </div>
+          <div style="font-size:12px;color:var(--g400);margin-top:3px;direction:ltr;text-align:right">${c.phone}</div>
+        </div>
+      </div>
+      <div class="card-actions">${actionsHTML}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════
+//  ACTIONS
+// ══════════════════════════════════
+function getContact(id){return contacts.find(c=>c.id===id);}
+function buildMsg(c){return waTemplate.replace(/{{שם}}/g, firstName(c.name));}
+
+function sendWA(id){
+  const c=getContact(id); if(!c) return;
+  const phone=intlPhone(c.phone);
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(buildMsg(c))}`,'_blank');
+}
+
+function copyMsg(id){
+  const c=getContact(id); if(!c) return;
+  const msg=buildMsg(c);
+  if(navigator.clipboard){ navigator.clipboard.writeText(msg).then(()=>toast('📋 הועתק!')); }
+  else { const t=document.createElement('textarea');t.value=msg;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);toast('📋 הועתק!'); }
+}
+
+async function toggleComing(id){
+  const c=getContact(id); if(!c) return;
+  const newStatus = !c.coming;
+  c.coming = newStatus; // אופטימיסטי
+  render();
+  setSyncBar('syncing','<span class="spinner"></span> &nbsp;שומר...');
+  try {
+    await api({action:'setStatus', phone:c.phone, status: newStatus?'coming':'pending'});
+    setSyncBar('ok','✅ נשמר'); setTimeout(()=>setSyncBar('',''),2000);
+    toast(newStatus ? '✅ מגיעה!' : '↩️ הוסר הסימון');
+  } catch(e){
+    c.coming = !newStatus; render();
+    setSyncBar('error','⚠️ שגיאה בשמירה');
+    toast('⚠️ לא נשמר – בדוק חיבור');
+  }
+}
+
+async function deleteContact(id){
+  const c=getContact(id); if(!c) return;
+  if(!confirm(`למחוק את ${c.name}?`)) return;
+  contacts = contacts.filter(x=>x.id!==id);
+  render();
+  try { await api({action:'removeContact', phone:c.phone}); toast('🗑️ נמחק'); }
+  catch(e){ toast('⚠️ שגיאה במחיקה'); loadContacts(); }
+}
+
+// ══════════════════════════════════
+//  ADD CONTACT
+// ══════════════════════════════════
+function openAdd(){
+  document.getElementById('add-name').value='';
+  document.getElementById('add-phone').value='';
+  const hasPicker = 'contacts' in navigator && 'ContactsManager' in window;
+  document.getElementById('picker-btn').style.display = hasPicker ? 'flex' : 'none';
+  document.getElementById('picker-divider').style.display = hasPicker ? 'block' : 'none';
+  document.getElementById('add-sheet').classList.add('open');
+}
+function closeAdd(){document.getElementById('add-sheet').classList.remove('open');}
+
+async function pickFromContacts(){
+  try {
+    const results = await navigator.contacts.select(['name','tel'],{multiple:true});
+    if(!results||!results.length) return;
+    let added=0;
+    for(const contact of results){
+      const name=(contact.name&&contact.name[0])||'';
+      const phone=(contact.tel&&contact.tel[0])||'';
+      if(!name||!phone) continue;
+      if(contacts.find(c=>fmtPhone(c.phone)===fmtPhone(phone))) continue;
+      await api({action:'addContact', name, phone});
+      added++;
+    }
+    if(added>0){ await loadContacts(); closeAdd(); toast(`➕ ${added} נוספו!`); }
+    else toast('⚠️ כל המספרים כבר קיימים');
+  } catch(e){ toast('⚠️ לא ניתן לגשת לאנשי הקשר'); }
+}
+
+async function saveNewContact(){
+  const name = document.getElementById('add-name').value.trim();
+  const phone = document.getElementById('add-phone').value.trim();
+  if(!name){ toast('⚠️ יש להזין שם'); return; }
+  if(!phone){ toast('⚠️ יש להזין מספר'); return; }
+  if(contacts.find(c=>fmtPhone(c.phone)===fmtPhone(phone))){ toast('⚠️ כבר קיים'); return; }
+  setSyncBar('syncing','<span class="spinner"></span> &nbsp;מוסיף...');
+  try {
+    await api({action:'addContact', name, phone});
+    await loadContacts();
+    closeAdd();
+    toast(`➕ ${name} נוספה!`);
+  } catch(e){ setSyncBar('error','⚠️ שגיאה'); toast('⚠️ לא נשמר'); }
+}
+
+// ══════════════════════════════════
+//  TEMPLATE
+// ══════════════════════════════════
+function openTemplate(){ document.getElementById('template-textarea').value=waTemplate; updatePreview(); document.getElementById('template-sheet').classList.add('open'); }
+function closeTemplate(){ document.getElementById('template-sheet').classList.remove('open'); }
+function updatePreview(){ document.getElementById('template-preview').textContent=document.getElementById('template-textarea').value.replace(/{{שם}}/g,'שרה'); }
+function saveTemplate(){ waTemplate=document.getElementById('template-textarea').value; localStorage.setItem('yoldot_template',waTemplate); closeTemplate(); toast('💾 נשמר!'); }
+
+// ══════════════════════════════════
+//  EXPORT
+// ══════════════════════════════════
+function exportData(){
+  if(!contacts.length){ toast('אין נתונים לייצוא'); return; }
+  const rows=[['שם','טלפון','סטטוס']];
+  contacts.forEach(c=>rows.push([c.name,c.phone,c.coming?'מגיעה ✅':'טרם אישרה']));
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[{wch:24},{wch:18},{wch:14}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'יולדות');
+  XLSX.writeFile(wb,`יולדות_${new Date().toLocaleDateString('he-IL').replace(/\//g,'-')}.xlsx`);
+  toast('📤 הקובץ הורד!');
+}
+
+// ══════════════════════════════════
+//  TOAST
+// ══════════════════════════════════
+function toast(msg){ const el=document.getElementById('toaster'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2400); }
+
+// ══════════════════════════════════
+//  INIT
+// ══════════════════════════════════
+loadContacts();
+</script>
+</body>
+</html>
