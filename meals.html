@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ארוחות יולדות – נאות פרס</title>
+<style>
+:root {
+  --pink:#db2777; --pink-light:#fce7f3;
+  --green:#16a34a; --green-light:#dcfce7;
+  --blue:#1a56db; --blue-light:#e8f0fe;
+  --amber:#d97706; --amber-light:#fef3c7;
+  --purple:#7c3aed; --purple-light:#ede9fe;
+  --g50:#f9fafb; --g100:#f3f4f6; --g200:#e5e7eb;
+  --g300:#d1d5db; --g400:#9ca3af; --g500:#6b7280;
+  --g600:#4b5563; --g700:#374151; --g800:#1f2937; --g900:#111827;
+  --r:12px; --sh:0 1px 3px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--g100);color:var(--g900);font-size:15px;line-height:1.5;direction:rtl;min-height:100vh}
+
+#hdr{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--g200);padding:12px 16px 0}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hdr-title{font-size:17px;font-weight:700}
+.hdr-sub{font-size:12px;color:var(--g500)}
+.hdr-acts{display:flex;gap:6px}
+.ib{width:36px;height:36px;border-radius:50%;border:none;background:var(--g100);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px}
+.ib:active{background:var(--g200)}
+
+.main-tabs{display:flex;border-top:1px solid var(--g200)}
+.mtab{flex:1;padding:10px 0;text-align:center;font-size:13px;font-weight:600;color:var(--g500);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent}
+.mtab.active{color:var(--pink);border-bottom-color:var(--pink)}
+
+#sync-bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 16px;font-size:12px;background:var(--g50);border-bottom:1px solid var(--g100);color:var(--g400);min-height:24px}
+#sync-bar.syncing{background:var(--amber-light);color:var(--amber)}
+#sync-bar.error{background:var(--pink-light);color:var(--pink)}
+#sync-bar.ok{background:var(--green-light);color:var(--green)}
+
+.page{display:none;padding:12px 16px 100px}
+.page.active{display:block}
+
+#setup-wrap{background:var(--amber-light);border:1.5px solid #fcd34d;border-radius:12px;padding:14px;margin-bottom:16px}
+#setup-wrap strong{color:var(--amber);display:block;margin-bottom:6px}
+#setup-url{width:100%;padding:9px 12px;border:1px solid var(--g300);border-radius:8px;font-size:13px;direction:ltr;outline:none;margin-bottom:8px}
+
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sec-title{font-size:15px;font-weight:700;color:var(--g800)}
+.sec-btn{padding:7px 14px;border:none;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px}
+.sec-btn.pink{background:var(--pink);color:#fff}
+.sec-btn.gray{background:var(--g200);color:var(--g700)}
+
+.round-card{background:#fff;border-radius:var(--r);border:1px solid var(--g200);padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+.round-card.archived{opacity:.6;border-style:dashed}
+.rc-top{display:flex;align-items:center;justify-content:space-between}
+.rc-name{font-size:16px;font-weight:700}
+.rc-date{font-size:12px;color:var(--g400)}
+.rc-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rc-btn{padding:7px 12px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer}
+.rc-btn.open{background:var(--blue-light);color:var(--blue)}
+.rc-btn.archive{background:var(--amber-light);color:var(--amber)}
+.rc-btn.output{background:var(--green-light);color:var(--green)}
+.rc-btn.del{background:var(--pink-light);color:var(--pink)}
+.arc-badge{background:var(--g100);color:var(--g500);padding:2px 8px;border-radius:10px;font-size:11px}
+
+.yoldet-card{background:#fff;border-radius:var(--r);border:1px solid var(--g200);padding:12px 14px;margin-bottom:8px;box-shadow:var(--sh)}
+.yc-name{font-size:15px;font-weight:700}
+.yc-addr{font-size:13px;color:var(--g600);margin-top:3px}
+.yc-code{display:inline-flex;align-items:center;gap:4px;background:var(--blue-light);color:var(--blue);padding:2px 10px;border-radius:10px;font-size:12px;font-weight:700;margin-top:4px}
+.yc-baby{font-size:12px;color:var(--purple);margin-top:3px}
+.yc-acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.yc-btn{padding:6px 12px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer}
+.yc-btn.edit{background:var(--g100);color:var(--g700)}
+.yc-btn.del{background:var(--pink-light);color:var(--pink)}
+.yc-btn.nav{background:var(--green-light);color:var(--green)}
+
+.street-group{margin-bottom:16px}
+.street-label{font-size:13px;font-weight:700;color:var(--pink);border-bottom:2px solid var(--pink-light);padding-bottom:4px;margin-bottom:8px}
+
+.addr-card{background:#fff;border-radius:var(--r);border:1px solid var(--g200);padding:10px 14px;margin-bottom:8px;box-shadow:var(--sh);display:flex;align-items:center;gap:10px}
+.addr-info{flex:1}
+.addr-main{font-size:14px;font-weight:600}
+.addr-sub{font-size:12px;color:var(--g500)}
+.addr-code{background:var(--blue-light);color:var(--blue);padding:2px 8px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}
+
+/* ADD METHOD BUTTONS */
+.add-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.add-method-btn{padding:14px 10px;border:1.5px solid var(--g200);border-radius:12px;background:#fff;cursor:pointer;text-align:center;font-size:12px;font-weight:600;color:var(--g600);transition:all .15s}
+.add-method-btn:active{background:var(--g50)}
+.add-method-btn .mb-icon{font-size:24px;display:block;margin-bottom:4px}
+.add-method-btn.m-manual{border-color:var(--pink);color:var(--pink)}
+.add-method-btn.m-ai{border-color:var(--blue);color:var(--blue)}
+.add-method-btn.m-contact{border-color:var(--green);color:var(--green)}
+.add-method-btn.m-form{border-color:var(--purple);color:var(--purple)}
+
+/* FORM LINK BOX */
+.form-link-box{background:var(--purple-light);border:1.5px solid #c4b5fd;border-radius:12px;padding:14px;margin-bottom:10px}
+.flb-title{font-size:13px;font-weight:700;color:var(--purple);margin-bottom:8px}
+.flb-url{background:#fff;border:1px solid #c4b5fd;border-radius:8px;padding:8px 10px;font-size:12px;color:var(--g700);direction:ltr;word-break:break-all;margin-bottom:8px;line-height:1.5}
+.flb-btns{display:flex;gap:8px}
+.flb-btn{flex:1;padding:9px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.flb-btn.copy{background:var(--purple);color:#fff}
+.flb-btn.wa{background:#25D366;color:#fff}
+
+.sheet-overlay{display:none;position:fixed;inset:0;z-index:200}
+.sheet-overlay.open{display:flex;flex-direction:column;justify-content:flex-end}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.sheet-body{position:relative;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 32px;z-index:1;max-height:92vh;overflow-y:auto}
+.sh{width:36px;height:4px;background:var(--g200);border-radius:2px;margin:0 auto 14px}
+.st{font-size:16px;font-weight:700;margin-bottom:12px;text-align:center}
+.fl{font-size:13px;color:var(--g600);display:block;margin-bottom:4px;margin-top:10px}
+.fl:first-of-type{margin-top:0}
+.fi{width:100%;padding:10px 12px;border:1px solid var(--g200);border-radius:10px;font-size:14px;outline:none;font-family:inherit;direction:rtl}
+.fi:focus{border-color:var(--pink)}
+.fi.ltr{direction:ltr}
+.fi-row{display:flex;gap:8px}
+.fi-row>div{flex:1}
+.optional{font-size:11px;color:var(--g500)}
+.btn-p{width:100%;padding:13px;background:var(--pink);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px}
+.btn-b{width:100%;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px}
+.btn-g{width:100%;padding:13px;background:var(--green);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px}
+.btn-c{width:100%;padding:11px;background:none;color:var(--g500);border:1px solid var(--g200);border-radius:12px;font-size:14px;cursor:pointer;margin-top:8px}
+textarea.ta{width:100%;min-height:130px;border:1px solid var(--g200);border-radius:10px;padding:10px 12px;font-size:13px;font-family:inherit;direction:rtl;resize:none;outline:none;line-height:1.6;background:var(--g50);margin-top:4px}
+textarea.ta:focus{border-color:var(--blue);background:#fff}
+
+.ai-result{background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:12px;margin-top:10px}
+.ai-result-item{background:#fff;border:1px solid var(--g200);border-radius:8px;padding:10px;margin-bottom:8px}
+.ai-item-name{font-size:14px;font-weight:700;margin-bottom:6px}
+.ai-field{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.ai-field label{font-size:11px;color:var(--g500);width:40px;flex-shrink:0}
+.ai-field input{flex:1;padding:5px 8px;border:1px solid var(--g200);border-radius:6px;font-size:13px;outline:none;font-family:inherit}
+
+.output-box{background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:14px;font-size:13px;line-height:1.8;white-space:pre-wrap;direction:rtl;margin-bottom:12px;max-height:50vh;overflow-y:auto}
+
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:40px 20px;color:var(--g400);font-size:14px;line-height:2}
+.hint-box{background:var(--amber-light);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--g600);line-height:1.5;margin-bottom:10px}
+
+.filter-chip{flex-shrink:0;padding:5px 12px;border-radius:20px;border:1px solid var(--g200);background:#fff;font-size:13px;color:var(--g600);cursor:pointer;white-space:nowrap}
+.filter-chip.active{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+.contact-row{background:#fff;border-radius:var(--r);border:1px solid var(--g200);padding:12px 14px;margin-bottom:8px;box-shadow:var(--sh);cursor:pointer;display:flex;align-items:center;gap:12px}
+.contact-row:active{background:var(--g50)}
+.cr-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
+.cr-info{flex:1;min-width:0}
+.cr-name{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-phone{font-size:12px;color:var(--g400);direction:ltr;text-align:right}
+.cr-tags{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.cr-tag{padding:2px 7px;border-radius:10px;font-size:11px;font-weight:600}
+.cr-tag.donation{background:var(--green-light);color:var(--green)}
+.cr-tag.event{background:var(--blue-light);color:var(--blue)}
+.detail-card{background:#fff;border-radius:var(--r);border:1px solid var(--g200);padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.detail-card-title{font-size:12px;font-weight:700;color:var(--g400);margin-bottom:10px}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--g100)}
+.detail-row:last-child{border-bottom:none}
+.detail-lbl{font-size:13px;color:var(--g500)}
+.detail-val{font-size:13px;font-weight:600;color:var(--g800);direction:ltr}
+.event-badge{display:inline-flex;padding:4px 10px;border-radius:10px;font-size:12px;font-weight:600;background:var(--blue-light);color:var(--blue);margin:3px}
+
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:300;background:var(--g900);color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-title">🍲 ארוחות יולדות</div>
+      <div class="hdr-sub" id="hdr-sub">נאות פרס</div>
+    </div>
+    <div class="hdr-acts">
+      <button class="ib" style="background:var(--blue-light)" onclick="reload()" title="רענן">🔄</button>
+    </div>
+  </div>
+  <div class="main-tabs">
+    <button class="mtab active" id="mt-rounds" onclick="switchMain('rounds')">🔄 סבבים</button>
+    <button class="mtab" id="mt-archive" onclick="switchMain('archive')">📦 ארכיון</button>
+    <button class="mtab" id="mt-addresses" onclick="switchMain('addresses')">🏠 כתובות</button>
+    <button class="mtab" id="mt-contacts" onclick="switchMain('contacts')">👥 מאגר</button>
+  </div>
+</div>
+
+<div id="sync-bar"></div>
+
+<!-- ROUNDS -->
+<div class="page active" id="pg-rounds">
+  <div id="setup-wrap" style="display:none">
+    <strong>⚙️ הגדרה – הזן Script URL</strong>
+    <input id="setup-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr">
+    <button class="btn-b" onclick="saveUrl()" style="margin-top:0;padding:10px">💾 שמור וחבר</button>
+  </div>
+  <div class="sec-hdr">
+    <span class="sec-title">סבבים פעילים</span>
+    <button class="sec-btn pink" onclick="openNewRound()">➕ סבב חדש</button>
+  </div>
+  <div id="rounds-list"></div>
+</div>
+
+<!-- ARCHIVE -->
+<div class="page" id="pg-archive">
+  <div class="sec-hdr"><span class="sec-title">📦 ארכיון סבבים</span></div>
+  <div id="archive-list"></div>
+</div>
+
+<!-- ADDRESSES -->
+<div class="page" id="pg-addresses">
+  <div class="sec-hdr">
+    <span class="sec-title">🏠 מאגר כתובות וקודים</span>
+    <button class="sec-btn pink" onclick="openAddAddr()">➕ הוסף</button>
+  </div>
+  <div class="hint-box">הקוד נשלף אוטומטית בעת הוספת יולדת לפי כתובתה.</div>
+  <div id="addr-list"></div>
+</div>
+
+<!-- CONTACTS -->
+<div class="page" id="pg-contacts">
+  <div class="sec-hdr">
+    <span class="sec-title">👥 מאגר נשים <span id="contacts-count" style="font-size:12px;color:var(--g500);font-weight:400"></span></span>
+    <button class="sec-btn pink" onclick="openImportContacts()">📥 ייבא</button>
+  </div>
+
+  <!-- SEARCH + FILTER -->
+  <div style="position:relative;margin-bottom:8px">
+    <input id="contacts-search" type="search" placeholder="חיפוש שם או טלפון..." oninput="renderContacts()"
+      style="width:100%;padding:9px 36px 9px 12px;border:1px solid var(--g200);border-radius:10px;background:#fff;font-size:14px;outline:none;direction:rtl">
+    <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--g400)">🔍</span>
+  </div>
+
+  <!-- FILTER CHIPS -->
+  <div id="contacts-filter-strip" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;margin-bottom:8px">
+    <button class="filter-chip active" onclick="setContactFilter('all',this)">הכל</button>
+    <button class="filter-chip" onclick="setContactFilter('has_donations',this)">תרמו</button>
+    <button class="filter-chip" id="cf-events-btn" onclick="setContactFilter('no_events',this)">ללא אירועים</button>
+  </div>
+
+  <div id="contacts-list"></div>
+</div>
+
+<!-- CONTACT DETAIL PAGE -->
+<div class="page" id="pg-contact-detail">
+  <div class="sec-hdr">
+    <button class="sec-btn gray" onclick="switchMain('contacts')" style="margin-bottom:0">← חזרה</button>
+  </div>
+  <div id="contact-detail-body"></div>
+</div>
+<div class="page" id="pg-round-detail">
+  <div class="sec-hdr" style="align-items:flex-start">
+    <div>
+      <button class="sec-btn gray" onclick="switchMain('rounds')" style="margin-bottom:6px">← חזרה</button>
+      <div class="sec-title" id="rd-title">סבב</div>
+      <div style="font-size:12px;color:var(--g500)" id="rd-sub"></div>
+    </div>
+    <button class="sec-btn pink" onclick="openAddMethods()">➕ יולדת</button>
+  </div>
+  <button style="width:100%;padding:11px;background:var(--green-light);color:var(--green);border:1.5px solid #bbf7d0;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:14px" onclick="showOutput()">📋 הפק רשימה לשליחה</button>
+  <div id="yoldot-list"></div>
+</div>
+
+<!-- ══ SHEETS ══ -->
+
+<!-- NEW ROUND -->
+<div class="sheet-overlay" id="sh-round">
+  <div class="sheet-backdrop" onclick="closeSheet('sh-round')"></div>
+  <div class="sheet-body">
+    <div class="sh"></div>
+    <div class="st">➕ סבב חדש</div>
+    <label class="fl">שם הסבב</label>
+    <input class="fi" id="round-name" type="text" placeholder="יולדות תשרי תשפ״ו">
+    <button class="btn-p" onclick="saveRound()">➕ צור סבב</button>
+    <button class="btn-c" onclick="closeSheet('sh-round')">ביטול</button>
+  </div>
+</div>
+
+<!-- ADD METHODS -->
+<div class="sheet-overlay" id="sh-add-methods">
+  <div class="sheet-backdrop" onclick="closeSheet('sh-add-methods')"></div>
+  <div class="sheet-body">
+    <div class="sh"></div>
+    <div class="st">➕ הוסף יולדת</div>
+    <div class="add-methods">
+      <button class="add-method-btn m-manual" onclick="closeSheet('sh-add-methods');openAddYoldet('manual')">
+        <span class="mb-icon">✏️</span>ידני
+      </button>
+      <button class="add-method-btn m-ai" onclick="closeSheet('sh-add-methods');openAddYoldet('ai')">
+        <span class="mb-icon">🤖</span>הדבק טקסט
+      </button>
+      <button class="add-method-btn m-contact" id="contact-method-btn" onclick="closeSheet('sh-add-methods');pickFromContacts()">
+        <span class="mb-icon">📱</span>מאנשי קשר
+      </button>
+      <button class="add-method-btn m-form" onclick="closeSheet('sh-add-methods');openFormLink()">
+        <span class="mb-icon">🔗</span>שלח קישור
+      </button>
+    </div>
+    <button class="btn-c" onclick="closeSheet('sh-add-methods')">ביטול</button>
+  </div>
+</div>
+
+<!-- ADD YOLDET (manual + AI) -->
+<div class="sheet-overlay" id="sh-yoldet">
+  <div class="sheet-backdrop" onclick="closeSheet('sh-yoldet')"></div>
+  <div class="sheet-body">
+    <div class="sh"></div>
+    <div class="st" id="sy-title">➕ הוסף יולדת</div>
+
+    <!-- MANUAL -->
+    <div id="sy-manual">
+      <label class="fl">שם היולדת</label>
+      <input class="fi" id="y-name" type="text" placeholder="שם פרטי ומשפחה">
+      <label class="fl">רחוב</label>
+      <select class="fi" id="y-street" onchange="onStreetChange()">
+        <option value="">-- בחר רחוב --</option>
+        <option>זוהר</option><option>הוד</option><option>נוי</option>
+        <option>חמדה</option><option>יפעה</option><option>אפרים קציר</option>
+        <option>פנחס ואברהם רוטנברג</option><option>אחר</option>
+      </select>
+      <div class="fi-row" style="margin-top:10px">
+        <div><label class="fl" style="margin-top:0">מספר</label><input class="fi ltr" id="y-num" type="text" placeholder="17" oninput="onStreetChange()"></div>
+        <div><label class="fl" style="margin-top:0">קומה</label><input class="fi ltr" id="y-floor" type="text" placeholder="7"></div>
+        <div><label class="fl" style="margin-top:0">דירה</label><input class="fi ltr" id="y-apt" type="text" placeholder="15"></div>
+      </div>
+      <label class="fl">קוד כניסה</label>
+      <input class="fi ltr" id="y-code" type="text" placeholder="נשלף אוטומטית">
+      <label class="fl">שם תינוק <span class="optional">(אופציונלי)</span></label>
+      <input class="fi" id="y-baby-name" type="text" placeholder="שם התינוק">
+      <label class="fl">תאריך לידה <span class="optional">(אופציונלי)</span></label>
+      <input class="fi ltr" id="y-baby-birth" type="date">
+      <label class="fl">הערה</label>
+      <input class="fi" id="y-note" type="text" placeholder="הערות נוספות">
+      <button class="btn-p" id="y-save-btn" onclick="saveYoldet()">➕ הוסף יולדת</button>
+    </div>
+
+    <!-- AI -->
+    <div id="sy-ai" style="display:none">
+      <div class="hint-box">הדבק הודעות וואטסאפ – AI יחלץ שמות, כתובות וקודים.</div>
+      <textarea class="ta" id="ai-text" placeholder="הדבק כאן את טקסט הוואטסאפ..."></textarea>
+      <button class="btn-b" onclick="runAI()" id="ai-btn">🤖 נתח טקסט</button>
+      <div id="ai-results"></div>
+      <button class="btn-g" id="ai-save-all-btn" style="display:none" onclick="saveAllAI()">✅ שמור הכל לסבב</button>
+    </div>
+
+    <button class="btn-c" onclick="closeSheet('sh-yoldet')">ביטול</button>
+  </div>
+</div>
+
+<!-- FORM LINK -->
+<div class="sheet-overlay" id="sh-form-link">
+  <div class="sheet-backdrop" onclick="closeSheet('sh-form-link')"></div>
+  <div class="sheet-body">
+    <div class="sh"></div>
+    <div class="st">🔗 שלח קישור לטופס</div>
+    <p style="font-size:13px;color:var(--g500);margin-bottom:12px;text-align:center">שלח את הקישור ליולדת – היא ממלאת בעצמה והפרטים נכנסים ישירות לסבב.</p>
+    <div class="form-link-box">
+      <div class="flb-title">🔗 קישור לטופס</div>
+      <div class="flb-url" id="form-link-url">...</div>
+      <div class="flb-btns">
+        <button class="flb-btn copy" onclick="copyFormLink()">📋 העתק</button>
+        <button class="flb-btn wa" onclick="shareFormLink()">💬 שלח בוואטסאפ</button>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--g500);text-align:center">כשהיולדת תשלח – תקבל מייל התראה ל-shlomsh770@gmail.com</p>
+    <button class="btn-c" onclick="closeSheet('sh-form-link')">סגור</button>
+  </div>
+</div>
+
+<!-- ADD/EDIT ADDRESS -->
+<div class="sheet-overlay" id="sh-addr">
+  <div class="sheet-backdrop" onclick="closeSheet('sh-addr')"></div>
+  <div class="sheet-body">
+    <div class="sh"></div>
+    <div class="st" id="sa-title">🏠 הוסף כתובת</div>
+    <input type="hidden" id="sa-id">
+    <label class="fl">רחוב</label>
+    <select class="fi" id="sa-street">
+      <option value="">-- בחר --</option>
+      <option>זוהר</option><option>הוד</option><option>נוי</option>
+      <option>חמדה</option><option>יפעה</option><option>אפרים קציר</option>
+      <option>פנחס ואברהם רוטנברג</option><option>אחר</option>
+    </select>
+    <div class="fi-row" style="margin-top:10px">
+      <div><label class="fl" style="margin-top:0">מספר</label><input class="fi ltr" id="sa-num" type="text"></div>
+      <div><label class="fl" style="margin-top:0">קומה</label><input class="fi ltr" id="sa-floor" type="text"></div>
+      <div><label class="fl" style="margin-top:0">דירה</label><input class="fi ltr" id="sa-apt" type="text"></div>
+    </div>
+    <label class="fl">קוד כניסה</label>
+    <input class="fi ltr" id="sa-code" type="text" placeholder="#1234">
+    <label class="fl">הערה</label>
+    <input class="fi" id="sa-note" type="text">
+    <button class="btn-p" onclick="saveAddr()">💾 שמור</button>
+    <button class="btn-c" onclick="closeSheet('sh-addr')">ביטול</button>
+  </div>
+</div>
+
+<!-- OUTPUT -->
+<div class="sheet-overlay" id="sh-output">
+  <div class="sheet-backdrop" onclick="closeSheet('sh-output')"></div>
+  <div class="sheet-body">
+    <div class="sh"></div>
+    <div class="st">📋 רשימה לשליחה</div>
+    <div class="output-box" id="output-box"></div>
+    <button class="btn-g" onclick="copyOutput()">📋 העתק לווצאפ</button>
+    <button class="btn-c" onclick="closeSheet('sh-output')">סגור</button>
+  </div>
+</div>
+
+<!-- IMPORT CONTACTS -->
+<div class="sheet-overlay" id="sh-import-contacts">
+  <div class="sheet-backdrop" onclick="closeSheet('sh-import-contacts')"></div>
+  <div class="sheet-body">
+    <div class="sh"></div>
+    <div class="st">📥 ייבא מאגר נשים</div>
+    <div class="hint-box">העלה קובץ Excel מ-Zoho עם עמודות: שם מלא, נייד, מספר התרומות עד היום, סך התרומות עד היום, תאריך התרומה האחרונה</div>
+    <div style="border:2px dashed var(--g300);border-radius:12px;padding:24px;text-align:center;cursor:pointer;color:var(--g500);margin-bottom:12px" onclick="document.getElementById('contacts-file-input').click()">
+      <div style="font-size:36px;margin-bottom:8px">📊</div>
+      <div style="font-weight:600">לחץ לבחירת קובץ Excel</div>
+      <div style="font-size:12px;margin-top:4px">xlsx, xls, csv</div>
+    </div>
+    <input type="file" id="contacts-file-input" accept=".csv,.xlsx,.xls" style="display:none" onchange="handleContactsFile(event)">
+    <div id="import-contacts-status" style="font-size:13px;color:var(--green);text-align:center;min-height:20px"></div>
+    <button class="btn-c" onclick="closeSheet('sh-import-contacts')">ביטול</button>
+  </div>
+</div>
+
+<!-- CONTACT ADD TO EVENT -->
+<div class="sheet-overlay" id="sh-contact-add-event">
+  <div class="sheet-backdrop" onclick="closeSheet('sh-contact-add-event')"></div>
+  <div class="sheet-body">
+    <div class="sh"></div>
+    <div class="st">➕ הוסף לאירוע</div>
+    <div id="add-to-event-name" style="text-align:center;font-size:14px;color:var(--g600);margin-bottom:14px"></div>
+    <div id="add-to-event-list"></div>
+    <button class="btn-c" onclick="closeSheet('sh-contact-add-event')">ביטול</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+let SCRIPT_URL = localStorage.getItem('meals_script_url') || '';
+const GITHUB_BASE = 'https://shlomsh770.github.io/yoldot';
+
+let rounds = [], addresses = [], currentRoundId = null, currentYoldot = [];
+let editingYoldetId = null, aiParsed = [];
+let allContacts = [];        // מאגר נשים
+let contactFilter = 'all';
+let addEventContactId = null;
+
+const STREETS = ['זוהר','הוד','נוי','נועם','חמדה','יפעה','אפרים קציר','פנחס ואברהם רוטנברג'];
+
+// מאגר כתובות מובנה
+const PRESET_ADDRESSES = [{"street": "אפרים קציר", "num": "13", "code": "#4713 למעלה.      למטה 3313#", "floor": "", "apt": "", "note": ""}, {"street": "אפרים קציר", "num": "15", "code": "#4715למעלה.       למטה 1115#", "floor": "", "apt": "", "note": ""}, {"street": "אפרים קציר", "num": "11", "code": "2211# מלמטה", "floor": "", "apt": "", "note": ""}, {"street": "אפרים קציר", "num": "9", "code": "#4409 למטה", "floor": "", "apt": "", "note": ""}, {"street": "יפעה", "num": "1", "code": "#5505", "floor": "", "apt": "", "note": ""}, {"street": "יפעה", "num": "3", "code": "5505", "floor": "", "apt": "", "note": ""}, {"street": "יפעה", "num": "5", "code": "5505", "floor": "", "apt": "", "note": ""}, {"street": "יפעה", "num": "7", "code": "6688", "floor": "", "apt": "", "note": ""}, {"street": "יפעה", "num": "9", "code": "5505", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "15", "code": "#0505", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "11", "code": "אחורית 1278", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "13", "code": "מהחנייה שלנו", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "28", "code": "#0280", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "26", "code": "#0260", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "24", "code": "1306", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "22", "code": "#2817", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "20", "code": "#0908", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "18", "code": "1818", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "16", "code": "5505", "floor": "", "apt": "", "note": ""}, {"street": "נועם", "num": "1", "code": "4444/8888", "floor": "", "apt": "", "note": ""}, {"street": "נועם", "num": "3", "code": "#8888", "floor": "", "apt": "", "note": ""}, {"street": "נועם", "num": "5", "code": "8888", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "2", "code": "#5501", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "4", "code": "#5502", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "6", "code": "#5503", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "8", "code": "#8181", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "10", "code": "#0084", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "12", "code": "#0084", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "14", "code": "5505", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "5", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "7", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "9", "code": "4998", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "3", "code": "2525", "floor": "", "apt": "", "note": ""}, {"street": "חמדה", "num": "1", "code": "4444", "floor": "", "apt": "", "note": ""}, {"street": "נוי", "num": "1", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "נוי", "num": "3", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "נוי", "num": "5", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "נוי", "num": "7", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "נוי", "num": "9", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "נוי", "num": "2", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "נוי", "num": "4", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "נוי", "num": "6", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "נוי", "num": "8", "code": "#8880", "floor": "", "apt": "", "note": ""}, {"street": "נוי", "num": "10", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "נוי", "num": "12", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "הוד", "num": "2", "code": "#2222", "floor": "", "apt": "", "note": ""}, {"street": "הוד", "num": "4", "code": "#4444", "floor": "", "apt": "", "note": ""}, {"street": "הוד", "num": "6", "code": "#6666", "floor": "", "apt": "", "note": ""}, {"street": "הוד", "num": "8", "code": "#8888", "floor": "", "apt": "", "note": ""}, {"street": "הוד", "num": "10", "code": "#0000", "floor": "", "apt": "", "note": ""}, {"street": "הוד", "num": "1", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "הוד", "num": "3", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "הוד", "num": "5", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "הוד", "num": "7", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "זוהר", "num": "12", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "זוהר", "num": "14", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "זוהר", "num": "16", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "זוהר", "num": "18", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "זוהר", "num": "20", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "זוהר", "num": "2", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "זוהר", "num": "4", "code": "נפתלי", "floor": "", "apt": "", "note": ""}, {"street": "זוהר", "num": "6", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "זוהר", "num": "8", "code": "", "floor": "", "apt": "", "note": ""}, {"street": "זוהר", "num": "10", "code": "#1570", "floor": "", "apt": "", "note": ""}];
+const COLORS=['#db2777','#16a34a','#7c3aed','#d97706','#0891b2','#dc2626','#059669','#1a56db'];
+function colorFor(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))&0xffffffff;return COLORS[Math.abs(h)%COLORS.length];}
+function initials(n){const p=(n||'').trim().split(' ');return p.length>=2?(p[0][0]||'')+(p[1][0]||''):p[0][0]||'?';}
+
+// ── CONTACTS LOCAL STORAGE ──
+function saveContacts(){ localStorage.setItem('naot_pras_contacts', JSON.stringify(allContacts)); }
+function loadContacts(){
+  const raw = localStorage.getItem('naot_pras_contacts');
+  if(raw){ allContacts = JSON.parse(raw); }
+}
+
+// ── EXCEL DATE FIX ──
+function excelDateToStr(v){
+  if(!v||isNaN(Number(v)))return String(v||'');
+  const d = new Date((Number(v)-25569)*86400000);
+  return d.toLocaleDateString('he-IL');
+}
+
+// ── IMPORT CONTACTS FILE ──
+function openImportContacts(){ openSheet('sh-import-contacts'); }
+
+function handleContactsFile(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    try{
+      const wb = XLSX.read(ev.target.result,{type:'binary',cellDates:false});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws,{header:1});
+      parseContactsRows(rows);
+    }catch(err){
+      document.getElementById('import-contacts-status').textContent='⚠️ שגיאה בקריאת הקובץ';
+    }
+  };
+  reader.readAsBinaryString(file);
+  e.target.value='';
+}
+
+function parseContactsRows(rows){
+  // Find header row
+  let headerIdx = -1;
+  for(let i=0;i<Math.min(10,rows.length);i++){
+    const row = rows[i].map(c=>String(c||'').trim());
+    if(row.some(c=>c.includes('שם מלא')||c.includes('נייד')||c.toLowerCase().includes('phone'))){
+      headerIdx=i; break;
+    }
+  }
+  if(headerIdx===-1){ document.getElementById('import-contacts-status').textContent='⚠️ לא נמצאה שורת כותרת'; return; }
+
+  const headers = rows[headerIdx].map(c=>String(c||'').trim());
+  const fieldMap = {
+    'שם מלא':'name','שם':'name','first name':'name',
+    'נייד':'phone','טלפון':'phone','phone':'phone','mobile':'phone','מספר טלפון אחר':'phone2',
+    'מספר התרומות עד היום':'donationCount',
+    'סך התרומות עד היום':'donationTotal',
+    'תאריך התרומה האחרונה':'donationDate',
+  };
+  const fieldKeys = headers.map(h=>fieldMap[h]||fieldMap[h.toLowerCase()]||null);
+
+  const existingPhones = new Map(allContacts.map(c=>[String(c.phone).replace(/\D/g,''),c]));
+  let added=0, updated=0;
+
+  for(let i=headerIdx+1;i<rows.length;i++){
+    const row=rows[i];
+    if(!row||row.every(c=>!c))continue;
+    const obj={events:[]};
+    fieldKeys.forEach((fk,idx)=>{ if(fk&&row[idx]!==undefined&&row[idx]!=='') obj[fk]=String(row[idx]).trim(); });
+    if(!obj.name&&!obj.phone)continue;
+    if(obj.donationDate) obj.donationDate=excelDateToStr(obj.donationDate);
+
+    const cleanPhone = String(obj.phone||'').replace(/\D/g,'');
+    if(cleanPhone&&existingPhones.has(cleanPhone)){
+      const existing = existingPhones.get(cleanPhone);
+      // עדכן רק שדות תרומה, שמור אירועים קיימים
+      if(obj.donationCount) existing.donationCount=obj.donationCount;
+      if(obj.donationTotal) existing.donationTotal=obj.donationTotal;
+      if(obj.donationDate) existing.donationDate=obj.donationDate;
+      updated++;
+    } else {
+      obj.id = 'CT'+Date.now()+Math.random().toString(36).slice(2,5);
+      allContacts.push(obj);
+      added++;
+    }
+  }
+
+  saveContacts();
+  renderContacts();
+  const msg=`✅ יובאו ${added} חדשות${updated?`, עודכנו ${updated}`:''}`;
+  document.getElementById('import-contacts-status').textContent=msg;
+  toast(msg);
+  setTimeout(()=>closeSheet('sh-import-contacts'),1500);
+}
+
+// ── RENDER CONTACTS ──
+function setContactFilter(f,el){
+  contactFilter=f;
+  document.querySelectorAll('#contacts-filter-strip .filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderContacts();
+}
+
+function renderContacts(){
+  const q=(document.getElementById('contacts-search')||{value:''}).value.trim().toLowerCase();
+  document.getElementById('contacts-count').textContent=`(${allContacts.length})`;
+
+  let list = allContacts.filter(c=>{
+    const name=(c.name||'').toLowerCase();
+    const phone=(c.phone||'').replace(/\D/g,'');
+    if(q&&!name.includes(q)&&!phone.includes(q.replace(/\D/g,'')))return false;
+    if(contactFilter==='has_donations')return Number(c.donationTotal||0)>0;
+    if(contactFilter==='no_events')return !c.events||!c.events.length;
+    return true;
+  });
+
+  // sort by name
+  list.sort((a,b)=>(a.name||'').localeCompare(b.name||'','he'));
+
+  const container=document.getElementById('contacts-list');
+  if(!list.length){
+    container.innerHTML=allContacts.length?'<div class="empty">לא נמצאו תוצאות</div>':'<div class="empty">אין נשים במאגר עדיין<br><small>לחץ "ייבא" להעלות מ-Excel</small></div>';
+    return;
+  }
+
+  container.innerHTML=list.map(c=>{
+    const color=colorFor(c.name||'?');
+    const ini=initials(c.name);
+    const hasDonation=Number(c.donationTotal||0)>0;
+    const hasEvents=c.events&&c.events.length>0;
+    return `<div class="contact-row" onclick="openContactDetail('${c.id}')">
+      <div class="cr-avatar" style="background:${color}22;color:${color}">${ini}</div>
+      <div class="cr-info">
+        <div class="cr-name">${c.name||'—'}</div>
+        <div class="cr-phone">${c.phone||'—'}</div>
+        <div class="cr-tags">
+          ${hasDonation?`<span class="cr-tag donation">₪${Number(c.donationTotal).toLocaleString('he-IL')}</span>`:''}
+          ${hasEvents?c.events.map(ev=>`<span class="cr-tag event">📅 ${ev}</span>`).join(''):''}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+        ${c.phone?`<button onclick="event.stopPropagation();window.location.href='tel:${c.phone.replace(/\D/g,'')}'" style="background:var(--blue-light);color:var(--blue);border:none;border-radius:8px;padding:5px 8px;font-size:16px;cursor:pointer">📞</button>`:''}
+        ${c.phone?`<button onclick="event.stopPropagation();sendWAContact('${c.id}')" style="background:var(--green-light);color:#25D366;border:none;border-radius:8px;padding:5px 8px;font-size:16px;cursor:pointer">💬</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openContactDetail(id){
+  const c=allContacts.find(x=>x.id===id); if(!c) return;
+  const color=colorFor(c.name||'?');
+  const ini=initials(c.name);
+  const hasDonation=Number(c.donationTotal||0)>0;
+
+  document.getElementById('contact-detail-body').innerHTML=`
+    <div style="text-align:center;padding:20px 0 16px">
+      <div style="width:64px;height:64px;border-radius:50%;background:${color}22;color:${color};display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin:0 auto 10px">${ini}</div>
+      <div style="font-size:20px;font-weight:800">${c.name||'—'}</div>
+      <div style="font-size:14px;color:var(--g400);direction:ltr">${c.phone||''}</div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      ${c.phone?`<button onclick="window.location.href='tel:${c.phone.replace(/\D/g,'')}'" style="flex:1;padding:11px;background:var(--blue-light);color:var(--blue);border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">📞 חייג</button>`:''}
+      ${c.phone?`<button onclick="sendWAContact('${c.id}')" style="flex:1;padding:11px;background:var(--green-light);color:#25D366;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">💬 וואטסאפ</button>`:''}
+      <button onclick="openAddToEvent('${c.id}')" style="flex:1;padding:11px;background:var(--pink-light);color:var(--pink);border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">➕ לאירוע</button>
+    </div>
+
+    ${hasDonation?`<div class="detail-card">
+      <div class="detail-card-title">💰 תרומות</div>
+      ${c.donationTotal?`<div class="detail-row"><span class="detail-lbl">סה״כ תרומות</span><span class="detail-val">₪${Number(c.donationTotal).toLocaleString('he-IL')}</span></div>`:''}
+      ${c.donationCount?`<div class="detail-row"><span class="detail-lbl">מספר תרומות</span><span class="detail-val">${c.donationCount}</span></div>`:''}
+      ${c.donationDate?`<div class="detail-row"><span class="detail-lbl">תרומה אחרונה</span><span class="detail-val">${c.donationDate}</span></div>`:''}
+    </div>`:''}
+
+    <div class="detail-card">
+      <div class="detail-card-title">📅 השתתפות באירועים</div>
+      ${c.events&&c.events.length?c.events.map(ev=>`<span class="event-badge">📅 ${ev}</span>`).join(''):'<div style="font-size:13px;color:var(--g400)">לא סומנה באירועים עדיין</div>'}
+    </div>`;
+
+  switchMain('contact-detail');
+}
+
+function sendWAContact(id){
+  const c=allContacts.find(x=>x.id===id); if(!c||!c.phone) return;
+  const phone=c.phone.replace(/\D/g,'');
+  const intl=phone.startsWith('0')?'972'+phone.slice(1):phone;
+  window.open(`https://wa.me/${intl}`,'_blank');
+}
+
+// ── ADD CONTACT TO EVENT ──
+function openAddToEvent(id){
+  addEventContactId=id;
+  const c=allContacts.find(x=>x.id===id);
+  document.getElementById('add-to-event-name').textContent=c?c.name:'';
+  const activeRounds=rounds.filter(r=>!r.archived);
+  const container=document.getElementById('add-to-event-list');
+  if(!activeRounds.length){
+    container.innerHTML='<div class="empty">אין סבבים פעילים</div>';
+  } else {
+    container.innerHTML=activeRounds.map(r=>`
+      <div style="background:#fff;border:1px solid var(--g200);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:14px;font-weight:600">${r.name}</div>
+          <div style="font-size:12px;color:var(--g400)">${r.date||''}</div>
+        </div>
+        <button onclick="markContactInEvent('${r.id}','${r.name}')" style="background:var(--pink);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer">✅ סמן השתתפה</button>
+      </div>`).join('');
+  }
+  openSheet('sh-contact-add-event');
+}
+
+function markContactInEvent(roundId, roundName){
+  const c=allContacts.find(x=>x.id===addEventContactId); if(!c) return;
+  if(!c.events)c.events=[];
+  if(!c.events.includes(roundName)){
+    c.events.push(roundName);
+    saveContacts();
+    toast(`✅ ${c.name} סומנה ב"${roundName}"`);
+  } else {
+    toast('כבר סומנה באירוע זה');
+  }
+  closeSheet('sh-contact-add-event');
+  openContactDetail(c.id);
+}
+
+
+async function api(params) {
+  if (!SCRIPT_URL) throw new Error('no_url');
+  const url = SCRIPT_URL + '?' + new URLSearchParams(params);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('network');
+  return res.json();
+}
+
+function setSyncBar(state, msg) {
+  const el = document.getElementById('sync-bar');
+  el.className = state || '';
+  el.innerHTML = msg || '';
+}
+
+function saveUrl() {
+  const url = document.getElementById('setup-url').value.trim();
+  if (!url.startsWith('https://script.google.com')) { toast('⚠️ URL לא תקין'); return; }
+  SCRIPT_URL = url;
+  localStorage.setItem('meals_script_url', url);
+  document.getElementById('setup-wrap').style.display = 'none';
+  reload();
+}
+
+async function reload() {
+  if (!SCRIPT_URL) { document.getElementById('setup-wrap').style.display='block'; setSyncBar('error','⚙️ נדרש Script URL'); return; }
+  setSyncBar('syncing','<span class="spinner"></span> &nbsp;טוען...');
+  try {
+    [rounds, addresses] = await Promise.all([api({action:'getRounds'}), api({action:'getAddresses'})]);
+    renderRounds(); renderAddresses();
+    setSyncBar('ok','✅ מסונכרן'); setTimeout(()=>setSyncBar('',''),2500);
+  } catch(e) { setSyncBar('error','⚠️ שגיאת חיבור'); }
+}
+
+function switchMain(tab) {
+  ['rounds','archive','addresses','round-detail','contacts','contact-detail'].forEach(t => {
+    document.getElementById('pg-'+t).classList.remove('active');
+    const mt = document.getElementById('mt-'+t);
+    if (mt) mt.classList.remove('active');
+  });
+  document.getElementById('pg-'+tab).classList.add('active');
+  const mt = document.getElementById('mt-'+tab);
+  if (mt) mt.classList.add('active');
+}
+
+// ── ROUNDS ──
+function renderRounds() {
+  const active = rounds.filter(r=>!r.archived);
+  const archived = rounds.filter(r=>r.archived);
+  const c = document.getElementById('rounds-list');
+  c.innerHTML = active.length ? active.map(r=>roundHTML(r,false)).join('') : '<div class="empty">אין סבבים פעילים<br><small>לחץ "סבב חדש"</small></div>';
+  const a = document.getElementById('archive-list');
+  a.innerHTML = archived.length ? archived.map(r=>roundHTML(r,true)).join('') : '<div class="empty">אין סבבים בארכיון</div>';
+}
+
+function roundHTML(r, archived) {
+  return `<div class="round-card ${archived?'archived':''}">
+    <div class="rc-top">
+      <div><div class="rc-name">${r.name}</div><div class="rc-date">${r.date||''}</div></div>
+      ${archived?'<span class="arc-badge">📦</span>':''}
+    </div>
+    <div class="rc-acts">
+      <button class="rc-btn open" onclick="openRoundDetail('${r.id}','${r.name}')">📋 פתח</button>
+      ${!archived?`<button class="rc-btn archive" onclick="archiveRound('${r.id}','${r.name}')">📦 ארכיון</button>`:''}
+      <button class="rc-btn output" onclick="openRoundDetail('${r.id}','${r.name}');setTimeout(showOutput,600)">📤 רשימה</button>
+      <button class="rc-btn del" onclick="deleteRound('${r.id}','${r.name}')">🗑️</button>
+    </div>
+  </div>`;
+}
+
+function openNewRound() { document.getElementById('round-name').value=''; openSheet('sh-round'); }
+
+async function saveRound() {
+  const name = document.getElementById('round-name').value.trim();
+  if (!name) { toast('⚠️ יש להזין שם'); return; }
+  setSyncBar('syncing','<span class="spinner"></span>');
+  try {
+    const res = await api({action:'addRound', name});
+    rounds.push({id:res.id, name, date:new Date().toLocaleDateString('he-IL'), archived:false});
+    renderRounds(); closeSheet('sh-round'); toast('✅ סבב נוצר!'); setSyncBar('','');
+  } catch(e) { setSyncBar('error','⚠️'); toast('⚠️ לא נשמר'); }
+}
+
+async function archiveRound(id, name) {
+  if (!confirm(`להעביר "${name}" לארכיון?`)) return;
+  try { await api({action:'archiveRound',id}); rounds.find(r=>r.id===id).archived=true; renderRounds(); toast('📦 הועבר לארכיון'); }
+  catch(e) { toast('⚠️ שגיאה'); }
+}
+
+async function deleteRound(id, name) {
+  if (!confirm(`למחוק "${name}"?`)) return;
+  try { await api({action:'deleteRound',id}); rounds=rounds.filter(r=>r.id!==id); renderRounds(); toast('🗑️ נמחק'); }
+  catch(e) { toast('⚠️ שגיאה'); }
+}
+
+// ── ROUND DETAIL ──
+async function openRoundDetail(id, name) {
+  currentRoundId=id;
+  document.getElementById('rd-title').textContent=name;
+  switchMain('round-detail');
+  document.getElementById('yoldot-list').innerHTML='<div class="empty"><span class="spinner"></span></div>';
+  try {
+    currentYoldot = await api({action:'getYoldot', roundId:id});
+    renderYoldot();
+    document.getElementById('rd-sub').textContent=`${currentYoldot.length} יולדות`;
+  } catch(e) { toast('⚠️ שגיאת טעינה'); }
+}
+
+function renderYoldot() {
+  const container = document.getElementById('yoldot-list');
+  if (!currentYoldot.length) { container.innerHTML='<div class="empty">אין יולדות עדיין<br><small>לחץ "➕ יולדת"</small></div>'; return; }
+  const streets = {};
+  currentYoldot.forEach(y=>{ const s=y.street||'ללא רחוב'; if(!streets[s])streets[s]=[]; streets[s].push(y); });
+  const sorted = Object.keys(streets).sort((a,b)=>{const ai=STREETS.indexOf(a),bi=STREETS.indexOf(b);return(ai===-1?99:ai)-(bi===-1?99:bi);});
+  container.innerHTML = sorted.map(s=>`
+    <div class="street-group">
+      <div class="street-label">📍 ${s}</div>
+      ${streets[s].map(y=>yoldetHTML(y)).join('')}
+    </div>`).join('');
+}
+
+function yoldetHTML(y) {
+  const addr=[y.num,y.floor?`קומה ${y.floor}`:'',y.apt?`דירה ${y.apt}`:''].filter(Boolean).join(', ');
+  const baby=[y.babyName,y.babyBirth?`נולד: ${y.babyBirth}`:''].filter(Boolean).join(' | ');
+  return `<div class="yoldet-card">
+    <div class="yc-name">${y.name}</div>
+    <div class="yc-addr">${y.street||''} ${addr}</div>
+    ${y.code?`<div class="yc-code">🔑 ${y.code}</div>`:''}
+    ${baby?`<div class="yc-baby">👶 ${baby}</div>`:''}
+    ${y.note?`<div style="font-size:12px;color:var(--g500);margin-top:3px">💬 ${y.note}</div>`:''}
+    <div class="yc-acts">
+      ${y.street?`<button class="yc-btn nav" onclick="navigate('${y.street} ${y.num||''}')">🗺️ נווט</button>`:''}
+      <button class="yc-btn edit" onclick="editYoldet('${y.id}')">✏️ ערוך</button>
+      <button class="yc-btn del" onclick="deleteYoldet('${y.id}','${y.name}')">🗑️</button>
+    </div>
+  </div>`;
+}
+
+function navigate(addr) { window.open(`https://waze.com/ul?q=${encodeURIComponent(addr+' נאות פרס')}`,'_blank'); }
+
+// ── ADD METHODS ──
+function openAddMethods() {
+  const hasPicker = 'contacts' in navigator && 'ContactsManager' in window;
+  document.getElementById('contact-method-btn').style.opacity = hasPicker ? '1' : '0.4';
+  openSheet('sh-add-methods');
+}
+
+function openAddYoldet(mode) {
+  editingYoldetId = null;
+  document.getElementById('sy-title').textContent = '➕ הוסף יולדת';
+  document.getElementById('y-save-btn').textContent = '➕ הוסף יולדת';
+  ['y-name','y-num','y-floor','y-apt','y-code','y-note','y-baby-name'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('y-street').value='';
+  document.getElementById('y-baby-birth').value='';
+  document.getElementById('ai-text').value='';
+  document.getElementById('ai-results').innerHTML='';
+  document.getElementById('ai-save-all-btn').style.display='none';
+  document.getElementById('sy-manual').style.display = mode==='manual'?'block':'none';
+  document.getElementById('sy-ai').style.display = mode==='ai'?'block':'none';
+  openSheet('sh-yoldet');
+}
+
+function editYoldet(id) {
+  const y=currentYoldot.find(x=>x.id===id); if(!y) return;
+  editingYoldetId=id;
+  document.getElementById('sy-title').textContent='✏️ ערוך יולדת';
+  document.getElementById('y-save-btn').textContent='💾 שמור שינויים';
+  document.getElementById('y-name').value=y.name||'';
+  document.getElementById('y-street').value=y.street||'';
+  document.getElementById('y-num').value=y.num||'';
+  document.getElementById('y-floor').value=y.floor||'';
+  document.getElementById('y-apt').value=y.apt||'';
+  document.getElementById('y-code').value=y.code||'';
+  document.getElementById('y-note').value=y.note||'';
+  document.getElementById('y-baby-name').value=y.babyName||'';
+  document.getElementById('y-baby-birth').value=y.babyBirth||'';
+  document.getElementById('sy-manual').style.display='block';
+  document.getElementById('sy-ai').style.display='none';
+  openSheet('sh-yoldet');
+}
+
+function onStreetChange() {
+  const street=document.getElementById('y-street').value;
+  const num=document.getElementById('y-num').value;
+  if(street&&num){
+    // חפש קודם ב-addresses מה-Sheets, אחר כך ב-PRESET
+    const match=addresses.find(a=>String(a.street).trim()===String(street).trim()&&String(a.num).trim()===String(num).trim())
+      || PRESET_ADDRESSES.find(a=>String(a.street).trim()===String(street).trim()&&String(a.num).trim()===String(num).trim());
+    if(match&&match.code){
+      document.getElementById('y-code').value=match.code;
+      if(match.floor)document.getElementById('y-floor').value=match.floor;
+      if(match.apt)document.getElementById('y-apt').value=match.apt;
+      toast('🔑 קוד נשלף!');
+    }
+  }
+}
+
+async function saveYoldet() {
+  const name=document.getElementById('y-name').value.trim();
+  if(!name){toast('⚠️ יש להזין שם');return;}
+  const params={name,street:document.getElementById('y-street').value,num:document.getElementById('y-num').value.trim(),floor:document.getElementById('y-floor').value.trim(),apt:document.getElementById('y-apt').value.trim(),code:document.getElementById('y-code').value.trim(),note:document.getElementById('y-note').value.trim(),babyName:document.getElementById('y-baby-name').value.trim(),babyBirth:document.getElementById('y-baby-birth').value};
+  setSyncBar('syncing','<span class="spinner"></span>');
+  try {
+    if(editingYoldetId){
+      await api({action:'updateYoldet',id:editingYoldetId,...params});
+      const idx=currentYoldot.findIndex(y=>y.id===editingYoldetId);
+      if(idx!==-1)currentYoldot[idx]={...currentYoldot[idx],...params};
+      toast('💾 עודכן!');
+    } else {
+      const res=await api({action:'addYoldet',roundId:currentRoundId,...params});
+      currentYoldot.push({id:res.id,roundId:currentRoundId,...params});
+      toast(`➕ ${name} נוספה!`);
+    }
+    renderYoldot();
+    document.getElementById('rd-sub').textContent=`${currentYoldot.length} יולדות`;
+    closeSheet('sh-yoldet');
+    setSyncBar('ok','✅');setTimeout(()=>setSyncBar('',''),2000);
+  } catch(e){setSyncBar('error','⚠️');toast('⚠️ לא נשמר');}
+}
+
+async function deleteYoldet(id, name) {
+  if(!confirm(`למחוק את ${name}?`))return;
+  try{await api({action:'deleteYoldet',id});currentYoldot=currentYoldot.filter(y=>y.id!==id);renderYoldot();toast('🗑️ נמחק');}
+  catch(e){toast('⚠️ שגיאה');}
+}
+
+// ── CONTACT PICKER ──
+async function pickFromContacts() {
+  if(!('contacts' in navigator&&'ContactsManager' in window)){toast('⚠️ לא נתמך בדפדפן זה');return;}
+  try {
+    const results=await navigator.contacts.select(['name','tel'],{multiple:true});
+    if(!results||!results.length)return;
+    let added=0;
+    for(const c of results){
+      const name=(c.name&&c.name[0])||'';
+      if(!name)continue;
+      // Open manual form with name pre-filled
+      openAddYoldet('manual');
+      document.getElementById('y-name').value=name;
+      added++;
+      break; // open form for first, user can repeat
+    }
+    if(added)toast('📱 שם הועתק – השלם כתובת');
+  } catch(e){toast('⚠️ לא ניתן לגשת לאנשי הקשר');}
+}
+
+// ── FORM LINK ──
+function openFormLink() {
+  const formUrl = `${GITHUB_BASE}/form.html?round=${currentRoundId}&url=${encodeURIComponent(SCRIPT_URL)}`;
+  document.getElementById('form-link-url').textContent = formUrl;
+  openSheet('sh-form-link');
+}
+
+function copyFormLink() {
+  const url = document.getElementById('form-link-url').textContent;
+  if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>toast('📋 קישור הועתק!'));}
+  else{const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);toast('📋 הועתק!');}
+}
+
+function shareFormLink() {
+  const url = document.getElementById('form-link-url').textContent;
+  const msg = `שלום 💕\nאנחנו שמחים לשלוח לך ארוחת יולדת!\nאנא מלאי את הפרטים בקישור:\n${url}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+// ── AI ──
+async function runAI() {
+  const text=document.getElementById('ai-text').value.trim();
+  if(!text){toast('⚠️ יש להדביק טקסט');return;}
+  const btn=document.getElementById('ai-btn');
+  btn.innerHTML='<span class="spinner"></span> מנתח...';btn.disabled=true;
+  document.getElementById('ai-results').innerHTML='';
+  document.getElementById('ai-save-all-btn').style.display='none';
+  try {
+    const response=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:1000,
+        messages:[{role:'user',content:`אתה מנתח הודעות וואטסאפ ומחלץ פרטי יולדות.
+חלץ לכל יולדת: שם, רחוב, מספר בית, קומה, דירה, קוד כניסה (ללא #).
+רחובות אפשריים: זוהר, הוד, נוי, חמדה, יפעה, אפרים קציר, פנחס ואברהם רוטנברג.
+החזר JSON בלבד: {"yoldot":[{"name":"","street":"","num":"","floor":"","apt":"","code":"","note":""}]}
+הטקסט:\n${text}`}]
+      })
+    });
+    const data=await response.json();
+    const raw=data.content.find(b=>b.type==='text')?.text||'{}';
+    aiParsed=JSON.parse(raw.replace(/```json|```/g,'').trim()).yoldot||[];
+    // auto-fill codes
+    aiParsed.forEach(y=>{
+      if(!y.code&&y.street&&y.num){
+        const m=addresses.find(a=>String(a.street).trim()===String(y.street).trim()&&String(a.num).trim()===String(y.num).trim());
+        if(m&&m.code)y.code=m.code;
+      }
+    });
+    renderAIResults();
+  } catch(e){document.getElementById('ai-results').innerHTML='<div style="color:var(--red);font-size:13px;margin-top:8px">⚠️ שגיאה בניתוח</div>';}
+  btn.innerHTML='🤖 נתח טקסט';btn.disabled=false;
+}
+
+function renderAIResults() {
+  if(!aiParsed.length){document.getElementById('ai-results').innerHTML='<div style="color:var(--g500);font-size:13px;margin-top:8px">לא נמצאו יולדות</div>';return;}
+  document.getElementById('ai-results').innerHTML=`<div class="ai-result">
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px">נמצאו ${aiParsed.length} יולדות:</div>
+    ${aiParsed.map((y,i)=>`<div class="ai-result-item">
+      <div class="ai-item-name">${y.name||'ללא שם'}</div>
+      <div class="ai-field"><label>שם</label><input value="${y.name||''}" oninput="aiParsed[${i}].name=this.value"></div>
+      <div class="ai-field"><label>רחוב</label><input value="${y.street||''}" oninput="aiParsed[${i}].street=this.value"></div>
+      <div class="ai-field"><label>מספר</label><input value="${y.num||''}" oninput="aiParsed[${i}].num=this.value"></div>
+      <div class="ai-field"><label>קומה</label><input value="${y.floor||''}" oninput="aiParsed[${i}].floor=this.value"></div>
+      <div class="ai-field"><label>דירה</label><input value="${y.apt||''}" oninput="aiParsed[${i}].apt=this.value"></div>
+      <div class="ai-field"><label>קוד</label><input value="${y.code||''}" oninput="aiParsed[${i}].code=this.value"></div>
+    </div>`).join('')}
+  </div>`;
+  document.getElementById('ai-save-all-btn').style.display='block';
+}
+
+async function saveAllAI() {
+  const btn=document.getElementById('ai-save-all-btn');
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> שומר...';
+  let saved=0;
+  for(const y of aiParsed){
+    if(!y.name)continue;
+    try{const res=await api({action:'addYoldet',roundId:currentRoundId,...y});currentYoldot.push({id:res.id,roundId:currentRoundId,...y});saved++;}
+    catch(e){}
+  }
+  renderYoldot();
+  document.getElementById('rd-sub').textContent=`${currentYoldot.length} יולדות`;
+  closeSheet('sh-yoldet');toast(`✅ ${saved} יולדות נשמרו!`);
+  btn.disabled=false;btn.innerHTML='✅ שמור הכל לסבב';
+}
+
+// ── OUTPUT ──
+function showOutput() {
+  if(!currentYoldot.length){toast('אין יולדות בסבב');return;}
+  const streets={};
+  currentYoldot.forEach(y=>{const s=y.street||'ללא רחוב';if(!streets[s])streets[s]=[];streets[s].push(y);});
+  const sorted=Object.keys(streets).sort((a,b)=>{const ai=STREETS.indexOf(a),bi=STREETS.indexOf(b);return(ai===-1?99:ai)-(bi===-1?99:bi);});
+  const round=rounds.find(r=>r.id===currentRoundId);
+  let out=`🍲 *${round?round.name:'ארוחות יולדות'}* – נאות פרס\n📅 ${new Date().toLocaleDateString('he-IL')}\n\n`;
+  sorted.forEach(s=>{
+    out+=`📍 *${s}*\n`;
+    streets[s].forEach(y=>{
+      const addr=[y.num,y.floor?`קומה ${y.floor}`:'',y.apt?`דירה ${y.apt}`:''].filter(Boolean).join(', ');
+      out+=`• ${y.name} – ${s} ${addr}`;
+      if(y.code)out+=` | קוד: ${y.code}`;
+      if(y.babyName)out+=` | 👶 ${y.babyName}`;
+      if(y.note)out+=` | ${y.note}`;
+      out+='\n';
+    });
+    out+='\n';
+  });
+  document.getElementById('output-box').textContent=out;
+  openSheet('sh-output');
+}
+
+function copyOutput(){
+  const text=document.getElementById('output-box').textContent;
+  if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>toast('📋 הועתק!'));}
+  else{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);toast('📋 הועתק!');}
+}
+
+// ── ADDRESSES ──
+function renderAddresses() {
+  const container=document.getElementById('addr-list');
+  // מיזוג: כתובות מ-Sheets + כתובות מובנות שאין להן התאמה
+  const merged = [...addresses];
+  PRESET_ADDRESSES.forEach(p=>{
+    const exists = merged.find(a=>String(a.street).trim()===String(p.street).trim()&&String(a.num).trim()===String(p.num).trim());
+    if(!exists && p.code) merged.push({...p, id:'preset_'+p.street+p.num, _preset:true});
+  });
+  if(!merged.length){container.innerHTML='<div class="empty">אין כתובות עדיין</div>';return;}
+  const sorted=[...merged].sort((a,b)=>{const ai=STREETS.indexOf(a.street),bi=STREETS.indexOf(b.street);return(ai===-1?99:ai)-(bi===-1?99:bi)||String(a.num).localeCompare(String(b.num),'he',{numeric:true});});
+  container.innerHTML=sorted.map(a=>`<div class="addr-card">
+    <div class="addr-info">
+      <div class="addr-main">${a.street} ${a.num||''}${a.floor?` | קומה ${a.floor}`:''}${a.apt?` | דירה ${a.apt}`:''}</div>
+      ${a.note?`<div class="addr-sub">${a.note}</div>`:''}
+      ${a._preset?`<div class="addr-sub" style="color:var(--g400)">מובנה</div>`:''}
+    </div>
+    ${a.code?`<div class="addr-code">🔑 ${a.code}</div>`:''}
+    <div style="display:flex;gap:4px">
+      ${!a._preset?`<button class="ib" onclick="editAddr('${a.id}')" style="font-size:15px">✏️</button>
+      <button class="ib" onclick="deleteAddr('${a.id}')" style="font-size:15px">🗑️</button>`:'<div style="width:36px"></div>'}
+    </div>
+  </div>`).join('');
+}
+
+function openAddAddr(){document.getElementById('sa-id').value='';document.getElementById('sa-title').textContent='🏠 הוסף כתובת';['sa-num','sa-floor','sa-apt','sa-code','sa-note'].forEach(id=>document.getElementById(id).value='');document.getElementById('sa-street').value='';openSheet('sh-addr');}
+
+function editAddr(id){
+  const a=addresses.find(x=>x.id===id);if(!a)return;
+  document.getElementById('sa-id').value=a.id;
+  document.getElementById('sa-title').textContent='✏️ ערוך כתובת';
+  document.getElementById('sa-street').value=a.street||'';
+  document.getElementById('sa-num').value=a.num||'';
+  document.getElementById('sa-floor').value=a.floor||'';
+  document.getElementById('sa-apt').value=a.apt||'';
+  document.getElementById('sa-code').value=a.code||'';
+  document.getElementById('sa-note').value=a.note||'';
+  openSheet('sh-addr');
+}
+
+async function saveAddr(){
+  const street=document.getElementById('sa-street').value;
+  if(!street){toast('⚠️ יש לבחור רחוב');return;}
+  const params={id:document.getElementById('sa-id').value||null,street,num:document.getElementById('sa-num').value.trim(),floor:document.getElementById('sa-floor').value.trim(),apt:document.getElementById('sa-apt').value.trim(),code:document.getElementById('sa-code').value.trim(),note:document.getElementById('sa-note').value.trim()};
+  setSyncBar('syncing','<span class="spinner"></span>');
+  try{
+    const res=await api({action:'saveAddress',...params});
+    if(params.id){const idx=addresses.findIndex(a=>a.id===params.id);if(idx!==-1)addresses[idx]={...addresses[idx],...params};}
+    else addresses.push({...params,id:res.id});
+    renderAddresses();closeSheet('sh-addr');toast('💾 נשמר!');setSyncBar('ok','✅');setTimeout(()=>setSyncBar('',''),2000);
+  }catch(e){setSyncBar('error','⚠️');toast('⚠️ לא נשמר');}
+}
+
+async function deleteAddr(id){
+  if(!confirm('למחוק?'))return;
+  try{await api({action:'deleteAddress',id});addresses=addresses.filter(a=>a.id!==id);renderAddresses();toast('🗑️ נמחק');}
+  catch(e){toast('⚠️ שגיאה');}
+}
+
+function openSheet(id){document.getElementById(id).classList.add('open');}
+function closeSheet(id){document.getElementById(id).classList.remove('open');}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400);}
+
+// INIT
+loadContacts();
+if(!SCRIPT_URL){document.getElementById('setup-wrap').style.display='block';setSyncBar('error','⚙️ נדרש Script URL');}
+else reload();
+</script>
+</body>
+</html>

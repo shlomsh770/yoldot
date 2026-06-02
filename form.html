@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>טופס יולדת – נאות פרס</title>
+<style>
+:root {
+  --pink:#db2777; --pink-light:#fce7f3;
+  --green:#16a34a; --green-light:#dcfce7;
+  --g100:#f3f4f6; --g200:#e5e7eb; --g300:#d1d5db;
+  --g500:#6b7280; --g600:#4b5563; --g800:#1f2937; --g900:#111827;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--g100);color:var(--g900);direction:rtl;min-height:100vh;padding:0 0 40px}
+
+.hero{background:linear-gradient(135deg,var(--pink) 0%,#f472b6 100%);padding:28px 20px 24px;text-align:center;color:#fff}
+.hero-icon{font-size:48px;display:block;margin-bottom:8px}
+.hero-title{font-size:22px;font-weight:800;margin-bottom:4px}
+.hero-sub{font-size:14px;opacity:.85}
+.hero-round{background:rgba(255,255,255,.2);border-radius:20px;padding:4px 14px;font-size:13px;font-weight:600;display:inline-block;margin-top:8px}
+
+.form-wrap{max-width:480px;margin:0 auto;padding:20px 16px}
+
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card-title{font-size:14px;font-weight:700;color:var(--pink);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+
+.fl{font-size:13px;color:var(--g600);display:block;margin-bottom:5px;margin-top:12px}
+.fl:first-of-type{margin-top:0}
+.fi{width:100%;padding:11px 13px;border:1.5px solid var(--g200);border-radius:10px;font-size:15px;outline:none;font-family:inherit;direction:rtl;background:#fff;color:var(--g900)}
+.fi:focus{border-color:var(--pink)}
+.fi.ltr{direction:ltr}
+.fi-row{display:flex;gap:8px}
+.fi-row .fi{flex:1}
+.optional{font-size:11px;color:var(--g500);margin-right:4px}
+
+.submit-btn{width:100%;padding:15px;background:var(--pink);color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:800;cursor:pointer;margin-top:4px;transition:opacity .15s}
+.submit-btn:active{opacity:.85}
+.submit-btn:disabled{opacity:.5;pointer-events:none}
+
+/* SUCCESS */
+#success{display:none;text-align:center;padding:40px 20px}
+.success-icon{font-size:72px;display:block;margin-bottom:16px}
+.success-title{font-size:22px;font-weight:800;color:var(--green);margin-bottom:8px}
+.success-sub{font-size:15px;color:var(--g500);line-height:1.6}
+
+/* ERROR */
+.err-msg{color:#dc2626;font-size:13px;margin-top:6px;display:none}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-left:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="hero-icon">🍳</span>
+  <div class="hero-title">שפרה ופועה – ארוחת בוקר ליולדות</div>
+  <div class="hero-sub">בית חב״ד נאות פרס 💕</div>
+  <div class="hero-round" id="round-name">טוען...</div>
+</div>
+
+<div class="form-wrap">
+
+  <!-- SUCCESS -->
+  <div id="success">
+    <span class="success-icon">✅</span>
+    <div class="success-title">הפרטים נשלחו בהצלחה!</div>
+    <div class="success-sub">תודה רבה 💕<br>נתראה בקרוב!</div>
+  </div>
+
+  <!-- FORM -->
+  <div id="form-body">
+
+    <div class="card">
+      <div class="card-title">👤 פרטי האמא</div>
+      <label class="fl">שם פרטי ומשפחה *</label>
+      <input class="fi" id="f-name" type="text" placeholder="לדוגמה: שרה כהן">
+      <div class="err-msg" id="err-name">יש להזין שם</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏠 כתובת</div>
+      <label class="fl">רחוב *</label>
+      <select class="fi" id="f-street">
+        <option value="">-- בחר רחוב --</option>
+        <option>זוהר</option>
+        <option>הוד</option>
+        <option>נוי</option>
+        <option>חמדה</option>
+        <option>יפעה</option>
+        <option>אפרים קציר</option>
+        <option>פנחס ואברהם רוטנברג</option>
+        <option>אחר</option>
+      </select>
+      <div class="err-msg" id="err-street">יש לבחור רחוב</div>
+
+      <label class="fl">מספר בית *</label>
+      <input class="fi ltr" id="f-num" type="text" placeholder="">
+      <div class="err-msg" id="err-num">יש להזין מספר בית</div>
+
+      <div class="fi-row" style="margin-top:12px">
+        <div style="flex:1">
+          <label class="fl" style="margin-top:0">קומה</label>
+          <input class="fi ltr" id="f-floor" type="text" placeholder="">
+        </div>
+        <div style="flex:1">
+          <label class="fl" style="margin-top:0">דירה</label>
+          <input class="fi ltr" id="f-apt" type="text" placeholder="">
+        </div>
+      </div>
+
+      <label class="fl">קוד כניסה <span class="optional">(אם יש)</span></label>
+      <input class="fi ltr" id="f-code" type="text" placeholder="">
+
+      <label class="fl">הערות <span class="optional">(אופציונלי)</span></label>
+      <input class="fi" id="f-note" type="text" placeholder="">
+    </div>
+
+    <div class="card">
+      <div class="card-title">👶 פרטי התינוק <span class="optional" style="font-size:12px;font-weight:400">(אופציונלי)</span></div>
+      <label class="fl">שם התינוק</label>
+      <input class="fi" id="f-baby-name" type="text" placeholder="שם התינוק">
+      <label class="fl">תאריך לידה</label>
+      <input class="fi ltr" id="f-baby-birth" type="date">
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitForm()">
+      שלח פרטים 💕
+    </button>
+
+    <div id="err-general" class="err-msg" style="text-align:center;margin-top:10px;font-size:14px"></div>
+
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const ROUND_ID = params.get('round') || '';
+const SCRIPT_URL = params.get('url') || localStorage.getItem('meals_script_url') || '';
+
+// Load round name
+async function loadRoundName() {
+  if (!SCRIPT_URL || !ROUND_ID) {
+    document.getElementById('round-name').textContent = 'ארוחות יולדות';
+    return;
+  }
+  try {
+    const res = await fetch(SCRIPT_URL + '?action=getRoundName&roundId=' + ROUND_ID);
+    const data = await res.json();
+    document.getElementById('round-name').textContent = data.name || 'ארוחות יולדות';
+  } catch(e) {
+    document.getElementById('round-name').textContent = 'ארוחות יולדות';
+  }
+}
+
+function validate() {
+  let ok = true;
+  const checks = [
+    ['f-name','err-name', v => v.trim().length > 1],
+    ['f-street','err-street', v => v.length > 0],
+    ['f-num','err-num', v => v.trim().length > 0],
+  ];
+  checks.forEach(([fid, eid, fn]) => {
+    const val = document.getElementById(fid).value;
+    const errEl = document.getElementById(eid);
+    if (!fn(val)) { errEl.style.display = 'block'; ok = false; }
+    else errEl.style.display = 'none';
+  });
+  return ok;
+}
+
+async function submitForm() {
+  if (!validate()) return;
+  if (!SCRIPT_URL) {
+    document.getElementById('err-general').textContent = '⚠️ שגיאת תצורה – פנה לרב שלומי';
+    document.getElementById('err-general').style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = 'שולח... <span class="spinner"></span>';
+
+  const p = new URLSearchParams({
+    action: 'addYoldetForm',
+    roundId: ROUND_ID,
+    name: document.getElementById('f-name').value.trim(),
+    street: document.getElementById('f-street').value,
+    num: document.getElementById('f-num').value.trim(),
+    floor: document.getElementById('f-floor').value.trim(),
+    apt: document.getElementById('f-apt').value.trim(),
+    code: document.getElementById('f-code').value.trim(),
+    note: document.getElementById('f-note').value.trim(),
+    babyName: document.getElementById('f-baby-name').value.trim(),
+    babyBirth: document.getElementById('f-baby-birth').value,
+  });
+
+  try {
+    const res = await fetch(SCRIPT_URL + '?' + p.toString());
+    const data = await res.json();
+    if (data.ok) {
+      document.getElementById('form-body').style.display = 'none';
+      document.getElementById('success').style.display = 'block';
+    } else {
+      throw new Error(data.error || 'unknown');
+    }
+  } catch(e) {
+    btn.disabled = false;
+    btn.innerHTML = 'שלח פרטים 💕';
+    document.getElementById('err-general').textContent = '⚠️ שגיאה בשליחה – נסה שוב';
+    document.getElementById('err-general').style.display = 'block';
+  }
+}
+
+loadRoundName();
+</script>
+</body>
+</html>
