@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>קייטנה על גלגלים – נאות פרס</title>
+<style>
+:root{
+  --blue:#1a56db;--blue-light:#e8f0fe;
+  --green:#16a34a;--green-light:#dcfce7;
+  --red:#dc2626;--red-light:#fee2e2;
+  --amber:#d97706;--amber-light:#fef3c7;
+  --purple:#7c3aed;--purple-light:#ede9fe;
+  --gray:#6b7280;--gray-light:#f3f4f6;
+  --g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;
+  --g300:#d1d5db;--g400:#9ca3af;--g500:#6b7280;
+  --g600:#4b5563;--g700:#374151;--g800:#1f2937;--g900:#111827;
+  --r:12px;--sh:0 1px 3px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--g100);color:var(--g900);font-size:15px;line-height:1.5;direction:rtl;min-height:100vh}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:#fff;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.login-icon{font-size:56px;margin-bottom:16px}
+.login-title{font-size:22px;font-weight:800;margin-bottom:6px}
+.login-sub{font-size:14px;color:var(--g500);margin-bottom:28px}
+.login-btn{width:100%;max-width:320px;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:10px}
+.login-btn.admin{background:var(--blue);color:#fff}
+.login-btn.agent{background:var(--green);color:#fff}
+
+/* HEADER */
+#hdr{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--g200);padding:12px 16px 0}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hdr-title{font-size:17px;font-weight:700}
+.hdr-sub{font-size:12px;color:var(--g500)}
+.hdr-acts{display:flex;gap:6px}
+.ib{width:36px;height:36px;border-radius:50%;border:none;background:var(--g100);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px}
+.ib:active{background:var(--g200)}
+.role-badge{padding:3px 10px;border-radius:10px;font-size:12px;font-weight:700}
+.role-admin{background:var(--blue-light);color:var(--blue)}
+.role-agent{background:var(--green-light);color:var(--green)}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:8px}
+#search-input{width:100%;padding:9px 36px 9px 12px;border:1px solid var(--g200);border-radius:10px;background:var(--g50);font-size:14px;outline:none;direction:rtl}
+#search-input:focus{border-color:var(--blue);background:#fff}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--g400);pointer-events:none}
+
+/* SYNC BAR */
+#sync-bar{padding:4px 16px;font-size:12px;text-align:center;min-height:22px;background:var(--g50);border-bottom:1px solid var(--g100);color:var(--g400)}
+#sync-bar.syncing{background:var(--amber-light);color:var(--amber)}
+#sync-bar.ok{background:var(--green-light);color:var(--green)}
+#sync-bar.error{background:var(--red-light);color:var(--red)}
+
+/* TABS */
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--g200)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:9px 14px;text-align:center;font-size:13px;font-weight:600;color:var(--g500);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab .tc{display:inline-block;margin-right:3px;background:var(--g200);color:var(--g600);border-radius:8px;font-size:11px;padding:1px 6px}
+.tab.active .tc{background:var(--blue-light);color:var(--blue)}
+
+/* STATS */
+#stats-bar{display:flex;gap:6px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--g100);overflow-x:auto;scrollbar-width:none}
+#stats-bar::-webkit-scrollbar{display:none}
+.stat-pill{flex-shrink:0;background:var(--g50);border-radius:8px;padding:6px 10px;text-align:center;min-width:60px}
+.stat-pill .val{font-size:16px;font-weight:700;display:block}
+.stat-pill .lbl{font-size:10px;color:var(--g500)}
+.sp-blue .val{color:var(--blue)}
+.sp-green .val{color:var(--green)}
+.sp-red .val{color:var(--red)}
+.sp-amber .val{color:var(--amber)}
+.sp-purple .val{color:var(--purple)}
+
+/* LIST */
+#main-list{padding:8px 16px 100px;display:flex;flex-direction:column;gap:8px}
+.empty{text-align:center;padding:40px 20px;color:var(--g400);font-size:14px;line-height:2}
+
+/* CARD */
+.contact-card{background:#fff;border-radius:var(--r);border:1px solid var(--g200);overflow:hidden;box-shadow:var(--sh)}
+.contact-card.sel{border-color:var(--blue);background:var(--blue-light)}
+.card-top{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.card-info{flex:1;min-width:0}
+.card-name{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-phone{font-size:12px;color:var(--g400);direction:ltr;text-align:right}
+.card-meta{display:flex;gap:6px;align-items:center;margin-top:3px;flex-wrap:wrap}
+.status-badge{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;display:inline-block}
+.sb-pending{background:var(--amber-light);color:var(--amber)}
+.sb-no_answer{background:var(--g100);color:var(--g500)}
+.sb-relevant{background:var(--green-light);color:var(--green)}
+.sb-refused{background:var(--red-light);color:var(--red)}
+.sb-irrelevant{background:var(--g200);color:var(--g600)}
+.assigned-badge{padding:2px 7px;border-radius:8px;font-size:11px;background:var(--purple-light);color:var(--purple)}
+.msg-badge{font-size:11px;color:#25D366}
+
+/* CARD ACTIONS */
+.card-actions{display:flex;border-top:1px solid var(--g100)}
+.act{flex:1;padding:9px 3px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--g500);border-left:1px solid var(--g100)}
+.act:first-child{border-left:none}
+.act:active{background:var(--g50)}
+.act .bi{font-size:18px}
+.act.call-b .bi{color:var(--blue)}
+.act.wa-b .bi{color:#25D366}
+.act.ans-b .bi{color:var(--green)}
+.act.no-b .bi{color:var(--g400)}
+.act.ref-b .bi{color:var(--red)}
+.act.irr-b .bi{color:var(--g600)}
+.act.back-b .bi{color:var(--amber)}
+.act.assign-b .bi{color:var(--purple)}
+
+/* NOTE */
+.card-note{padding:6px 14px 10px;border-top:1px solid var(--g100)}
+.note-input{width:100%;padding:7px 10px;border:1px solid var(--g200);border-radius:8px;font-size:13px;direction:rtl;outline:none;font-family:inherit}
+.note-input:focus{border-color:var(--blue)}
+
+/* BULK BAR */
+#bulk-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:150;background:#fff;border-top:2px solid var(--blue);padding:12px 16px;gap:8px;flex-direction:column}
+#bulk-bar.show{display:flex}
+.bulk-title{font-size:13px;font-weight:700;color:var(--blue)}
+.bulk-btns{display:flex;gap:8px;flex-wrap:wrap}
+.bulk-btn{padding:8px 14px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.bb-irr{background:var(--g200);color:var(--g700)}
+.bb-assign{background:var(--purple-light);color:var(--purple)}
+.bb-cancel{background:var(--g100);color:var(--g600)}
+
+/* SHEETS */
+.sheet-overlay{display:none;position:fixed;inset:0;z-index:200}
+.sheet-overlay.open{display:flex;flex-direction:column;justify-content:flex-end}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.sheet-body{position:relative;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 32px;z-index:1;max-height:92vh;overflow-y:auto}
+.sh{width:36px;height:4px;background:var(--g200);border-radius:2px;margin:0 auto 14px}
+.st{font-size:16px;font-weight:700;margin-bottom:12px;text-align:center}
+.fl{font-size:13px;color:var(--g600);display:block;margin-bottom:5px;margin-top:10px}
+.fi{width:100%;padding:10px 12px;border:1px solid var(--g200);border-radius:10px;font-size:14px;outline:none;font-family:inherit;direction:rtl}
+.fi:focus{border-color:var(--blue)}
+textarea.ta{width:100%;min-height:120px;border:1px solid var(--g200);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;direction:rtl;resize:none;outline:none;line-height:1.7;background:var(--g50)}
+textarea.ta:focus{border-color:var(--blue);background:#fff}
+.hint{font-size:12px;color:var(--g500);margin-bottom:8px}
+.hint code{background:var(--g100);padding:1px 5px;border-radius:4px}
+.preview-box{background:var(--green-light);border-radius:10px;padding:12px;font-size:13px;line-height:1.7;color:#145a32;white-space:pre-wrap;margin-bottom:12px}
+.btn-p{width:100%;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn-g{width:100%;padding:13px;background:var(--green);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px}
+.btn-c{width:100%;padding:11px;background:none;color:var(--g500);border:1px solid var(--g200);border-radius:12px;font-size:14px;cursor:pointer;margin-top:8px}
+
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:300;background:var(--g900);color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-icon">🏕️</div>
+  <div class="login-title">קייטנה על גלגלים</div>
+  <div class="login-sub">בית חב״ד נאות פרס – מי אתה?</div>
+  <button class="login-btn admin" onclick="login('admin')">👨‍💼 אני הרב שלומי</button>
+  <button class="login-btn agent" onclick="login('agent')">📞 אני הטלפנית</button>
+</div>
+
+<!-- HEADER -->
+<div id="hdr" style="display:none">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-title">🏕️ קייטנה על גלגלים</div>
+      <div class="hdr-sub" id="hdr-sub">טוען...</div>
+    </div>
+    <div class="hdr-acts">
+      <span class="role-badge" id="role-badge"></span>
+      <button class="ib" style="background:var(--blue-light)" id="tmpl-btn" onclick="openTemplate()" title="תבנית הודעה">✏️</button>
+      <button class="ib" id="export-btn" onclick="exportReport()" title="ייצוא דוח">📊</button>
+      <button class="ib" onclick="loadData()" title="רענן">🔄</button>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <input id="search-input" type="search" placeholder="חיפוש שם או טלפון..." oninput="render()">
+    <span class="si">🔍</span>
+  </div>
+  <div class="tabs" id="tabs-bar">
+    <button class="tab active" id="tab-pending"    onclick="switchTab('pending')">⏳ לטיפול <span class="tc" id="cnt-pending">0</span></button>
+    <button class="tab"        id="tab-no_answer"  onclick="switchTab('no_answer')">📞 לחזור <span class="tc" id="cnt-no_answer">0</span></button>
+    <button class="tab"        id="tab-relevant"   onclick="switchTab('relevant')">✅ רלוונטי <span class="tc" id="cnt-relevant">0</span></button>
+    <button class="tab"        id="tab-refused"    onclick="switchTab('refused')">❌ סירבו <span class="tc" id="cnt-refused">0</span></button>
+    <button class="tab"        id="tab-irrelevant" onclick="switchTab('irrelevant')">🚫 לא רלוונטי <span class="tc" id="cnt-irrelevant">0</span></button>
+  </div>
+</div>
+
+<div id="sync-bar"></div>
+
+<div id="stats-bar">
+  <div class="stat-pill sp-blue"><span class="val" id="st-total">—</span><span class="lbl">סה״כ</span></div>
+  <div class="stat-pill sp-amber"><span class="val" id="st-pending">—</span><span class="lbl">לטיפול</span></div>
+  <div class="stat-pill sp-purple"><span class="val" id="st-no_answer">—</span><span class="lbl">לחזור</span></div>
+  <div class="stat-pill sp-green"><span class="val" id="st-relevant">—</span><span class="lbl">רלוונטי</span></div>
+  <div class="stat-pill sp-red"><span class="val" id="st-refused">—</span><span class="lbl">סירבו</span></div>
+  <div class="stat-pill"><span class="val" id="st-irrelevant">—</span><span class="lbl">לא רלוונטי</span></div>
+</div>
+
+<div id="main-list"></div>
+
+<!-- BULK BAR -->
+<div id="bulk-bar">
+  <div class="bulk-title" id="bulk-title">0 נבחרו</div>
+  <div class="bulk-btns">
+    <button class="bulk-btn bb-irr" onclick="bulkAction('irrelevant')">🚫 סמן לא רלוונטי</button>
+    <button class="bulk-btn bb-assign" id="bulk-assign-btn" onclick="openAssign()">👤 הקצה לטלפנית</button>
+    <button class="bulk-btn bb-cancel" onclick="clearSelection()">✕ בטל</button>
+  </div>
+</div>
+
+<!-- TEMPLATE SHEET -->
+<div class="sheet-overlay" id="sh-template">
+  <div class="sheet-backdrop" onclick="closeSheet('sh-template')"></div>
+  <div class="sheet-body">
+    <div class="sh"></div>
+    <div class="st">✏️ הודעת פרסום</div>
+    <div class="hint">השתמש ב-<code>{{שם}}</code> לשם האיש.</div>
+    <textarea class="ta" id="tmpl-text" oninput="updatePreview()"></textarea>
+    <div style="font-size:12px;color:var(--g500);margin-bottom:5px">תצוגה מקדימה:</div>
+    <div class="preview-box" id="tmpl-preview"></div>
+    <button class="btn-p" onclick="saveTemplate()">💾 שמור</button>
+    <button class="btn-c" onclick="closeSheet('sh-template')">סגור</button>
+  </div>
+</div>
+
+<!-- ASSIGN SHEET -->
+<div class="sheet-overlay" id="sh-assign">
+  <div class="sheet-backdrop" onclick="closeSheet('sh-assign')"></div>
+  <div class="sheet-body">
+    <div class="sh"></div>
+    <div class="st">👤 הקצה לטלפנית</div>
+    <label class="fl">שם הטלפנית</label>
+    <input class="fi" id="agent-name" type="text" placeholder="לדוגמה: שרה">
+    <button class="btn-g" onclick="confirmAssign()">✅ הקצה</button>
+    <button class="btn-c" onclick="closeSheet('sh-assign')">ביטול</button>
+  </div>
+</div>
+
+<!-- SETUP SHEET -->
+<div class="sheet-overlay" id="sh-setup">
+  <div class="sheet-backdrop"></div>
+  <div class="sheet-body">
+    <div class="sh"></div>
+    <div class="st">⚙️ חיבור ראשוני</div>
+    <div class="hint">הדבק את ה-Script URL של גוגל שיטס:</div>
+    <input class="fi" id="setup-url" type="url" dir="ltr" placeholder="https://script.google.com/...">
+    <button class="btn-p" onclick="saveSetup()">💾 שמור וחבר</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ══ EMBEDDED CONTACTS ══
+const RAW_CONTACTS = [{"name": "zcrm_4508195000013477046 מור ינילוב יולדת תמוז פו", "phone": "-"}, {"name": "zcrm_4508195000013375343 אודליה ספיר יולדת סיון פו", "phone": "-"}, {"name": "zcrm_4508195000012912051 ליזה", "phone": "מזורקביץי"}, {"name": "zcrm_4508195000012887267 דור", "phone": "שטיגליץ"}, {"name": "zcrm_4508195000012886158 מירית", "phone": "לוי"}, {"name": "zcrm_4508195000012630364 בר תהילה", "phone": "כהן"}, {"name": "zcrm_4508195000012622357 שקד", "phone": "צ׳פלין"}, {"name": "zcrm_4508195000012621439 רחלי, לביא ותומר", "phone": "אבידר"}, {"name": "zcrm_4508195000012338188 שחר גרשון יולדת אייר פו", "phone": "-"}, {"name": "zcrm_4508195000012338187 ספיר סלק יולדת אייר פו", "phone": "-"}, {"name": "zcrm_4508195000012070478 אירינה", "phone": "ליר"}, {"name": "zcrm_4508195000012041001 אלון", "phone": "טראו"}, {"name": "zcrm_4508195000011997003 עדן", "phone": "אליושקין"}, {"name": "zcrm_4508195000011970358 יאנה", "phone": "שליאקמן"}, {"name": "zcrm_4508195000011957922 אביב", "phone": "זך"}, {"name": "zcrm_4508195000011957894 דינה", "phone": "פולצוק"}, {"name": "zcrm_4508195000011931684 אלכס", "phone": "שרייבר"}, {"name": "zcrm_4508195000011930402 ליאור", "phone": "שפירר"}, {"name": "zcrm_4508195000011929506 זיוה", "phone": "רחמים"}, {"name": "zcrm_4508195000011929018 מירי", "phone": "וולדמן"}, {"name": "zcrm_4508195000011922786 טל", "phone": "גרינמן"}, {"name": "zcrm_4508195000011922519 פאולו", "phone": "פלזנשולב"}, {"name": "zcrm_4508195000011919871 איריס", "phone": "פרץ"}, {"name": "zcrm_4508195000011916357 אוהד", "phone": "ברזני"}, {"name": "zcrm_4508195000011880385 לנה", "phone": "רוז'ינסקי"}, {"name": "zcrm_4508195000011498023 קרינה", "phone": "בסו"}, {"name": "zcrm_4508195000011420585 שלי", "phone": "סולומון אברמסון"}, {"name": "zcrm_4508195000011408458 קיריל", "phone": "אליושקין"}, {"name": "zcrm_4508195000011408253 יוסי", "phone": "אדיאשוילי"}, {"name": "zcrm_4508195000011387618 ארבל", "phone": "רוזנבלום"}, {"name": "zcrm_4508195000011371601 שלמה", "phone": "בן לולו"}, {"name": "zcrm_4508195000011330219 עמית יולדת אדר פו סייפרט", "phone": "-"}, {"name": "zcrm_4508195000011330218 נסטיה מיטלמן מיכאלוב יולדת אדר פו", "phone": "-"}, {"name": "zcrm_4508195000011330217 אנסטסיה יולדת אדר פו", "phone": "-"}, {"name": "zcrm_4508195000011330216 אנה יולדת אדר פו", "phone": "-"}, {"name": "zcrm_4508195000011275075 רינת", "phone": "סטרוגו"}, {"name": "zcrm_4508195000011070490 מקסים", "phone": "ליברמן"}, {"name": "zcrm_4508195000010937278 איתי מישור", "phone": "מישור"}, {"name": "zcrm_4508195000010896133 שגיא", "phone": "יחזקאל"}, {"name": "zcrm_4508195000010858754 ליאור", "phone": "וימן"}, {"name": "zcrm_4508195000010794047 אוריין רוזנטל יולדת שבט פו", "phone": "R"}, {"name": "zcrm_4508195000010664037 גיא", "phone": "לבא"}, {"name": "zcrm_4508195000010663294 שירה יולדת שבט פו", "phone": "מנו"}, {"name": "zcrm_4508195000010663293 לירון שני סיון יולדת שבט פו", "phone": "-"}, {"name": "zcrm_4508195000010509246 אהרון", "phone": "טל"}, {"name": "zcrm_4508195000010509148 נבו", "phone": "ועקנין"}, {"name": "zcrm_4508195000009855687 אנה דווידוב יולדת כסלו פו", "phone": "-"}, {"name": "zcrm_4508195000009539672 שחר", "phone": "מזוז"}, {"name": "zcrm_4508195000009424283 ירין", "phone": "משולם"}, {"name": "zcrm_4508195000009256151 אלוירה", "phone": "אורין"}, {"name": "zcrm_4508195000009256129 רומן", "phone": "אורין"}, {"name": "zcrm_4508195000009176019 הדס יולדת מנחם אב פה", "phone": "פה"}, {"name": "zcrm_4508195000008918554 אילן", "phone": "נתיב"}, {"name": "zcrm_4508195000008705017 ערן", "phone": "גולדשטיין"}, {"name": "zcrm_4508195000008643128 רפאל", "phone": "אוסיפוב"}, {"name": "zcrm_4508195000008641187 אינה", "phone": "בלייכר"}, {"name": "zcrm_4508195000008641183 יובל", "phone": "ברק"}, {"name": "zcrm_4508195000008641182 מתן", "phone": "בלייכר"}, {"name": "zcrm_4508195000008569504 אור", "phone": "אברמוביץ"}, {"name": "zcrm_4508195000008381479 מקס", "phone": "פלוטקין"}, {"name": "zcrm_4508195000008381478 אוריה", "phone": "פרנקל"}, {"name": "zcrm_4508195000008347972 אבנר", "phone": "מקדסי"}, {"name": "zcrm_4508195000008293429 קרן", "phone": "חושן"}, {"name": "zcrm_4508195000008293428 אסף", "phone": "ביטון"}, {"name": "zcrm_4508195000008286311 ריקי מזכירה", "phone": "אבוטבול"}, {"name": "zcrm_4508195000008286310 אסף", "phone": "כהן"}, {"name": "zcrm_4508195000008261142 עדן אוסי יולדת אדר פה", "phone": "פה"}, {"name": "zcrm_4508195000008149204 שחר", "phone": "סטחי"}, {"name": "zcrm_4508195000008148593 מעיין", "phone": "יצחק"}, {"name": "zcrm_4508195000008148301 Ori", "phone": "Reinhardt"}, {"name": "zcrm_4508195000008087517 דבורה", "phone": "בר"}, {"name": "zcrm_4508195000008083974 גדי", "phone": "קינדה"}, {"name": "zcrm_4508195000008083180 לירז חייט", "phone": "חייט"}, {"name": "zcrm_4508195000008082065 שוש", "phone": "גרינברג"}, {"name": "zcrm_4508195000008062457 לוטם", "phone": "שלייפר"}, {"name": "zcrm_4508195000008061486 לינוי ברזני", "phone": "-"}, {"name": "zcrm_4508195000008057129 צליל", "phone": "גבע"}, {"name": "zcrm_4508195000008057064 ספיר", "phone": "כהן נינודל"}, {"name": "zcrm_4508195000008051235 שיר", "phone": "איש ימיני"}, {"name": "zcrm_4508195000007987437 עמית", "phone": "גל"}, {"name": "zcrm_4508195000007913352 אלה טייבלום", "phone": "טייבלום"}, {"name": "zcrm_4508195000007873012 אירית לונדון", "phone": "לונדון"}, {"name": "zcrm_4508195000007757628 מיכה", "phone": "פדידה"}, {"name": "zcrm_4508195000007719040 ענבל", "phone": "גל"}, {"name": "zcrm_4508195000007545038 משה ג'פרי", "phone": "לונדון"}, {"name": "zcrm_4508195000007545035 אוראל", "phone": "בלייכר"}, {"name": "zcrm_4508195000007545034 עופר", "phone": "אשכנזי"}, {"name": "zcrm_4508195000007522009 עדי וקסלר אטיאס יולדת טבת פה", "phone": "-"}, {"name": "zcrm_4508195000007465672 דניאל", "phone": "ברוימן"}, {"name": "zcrm_4508195000007465670 אביב", "phone": "ביטון"}, {"name": "zcrm_4508195000007465669 שירן מקדסי", "phone": "מקדסי"}, {"name": "zcrm_4508195000007465663 אבי", "phone": "שוקרון"}, {"name": "zcrm_4508195000007465662 אינה", "phone": "רוזנברג יולדת שבט פו"}, {"name": "zcrm_4508195000007465661 יניב", "phone": "שקד"}, {"name": "zcrm_4508195000007465660 אברהם", "phone": "עוז"}, {"name": "zcrm_4508195000007465658 איציק", "phone": "בן אהרון"}, {"name": "zcrm_4508195000007465657 עמית", "phone": "שנקר"}, {"name": "zcrm_4508195000007465655 אבירם", "phone": "טרוזמן"}, {"name": "zcrm_4508195000007465654 שי", "phone": "לוי"}, {"name": "zcrm_4508195000007465653 לירון", "phone": "הדר"}, {"name": "zcrm_4508195000007465651 איילת", "phone": "מנחם"}, {"name": "zcrm_4508195000007465650 שלומי", "phone": "כהן"}, {"name": "zcrm_4508195000007465649 תום", "phone": "פלד"}, {"name": "zcrm_4508195000007465647 גבריאל", "phone": "אסולין"}, {"name": "zcrm_4508195000007376298 שני סוננזון אפריים קציר", "phone": "-"}, {"name": "zcrm_4508195000007344823 אריאל", "phone": "תמם"}, {"name": "zcrm_4508195000007279850 לידר", "phone": "בן דרור"}, {"name": "zcrm_4508195000007279742 אורי", "phone": "פוקס תמם"}, {"name": "zcrm_4508195000007162652 אמליה", "phone": "אייל"}, {"name": "zcrm_4508195000007133019 אביטל יולדת כסלו פה צימקינד", "phone": "צימקינד"}, {"name": "zcrm_4508195000007133018 ניצן אילוז יולדת כסלו פה", "phone": "פה"}, {"name": "zcrm_4508195000007096965 Artie", "phone": "Jacobowitz"}, {"name": "zcrm_4508195000006996533 עדה", "phone": "מלוך"}, {"name": "zcrm_4508195000006967170 הילה שטיימן", "phone": "שטיימן"}, {"name": "zcrm_4508195000006903903 אופק", "phone": "הראל"}, {"name": "zcrm_4508195000006885010 ציונה", "phone": "ממן"}, {"name": "zcrm_4508195000006846055 שירה", "phone": "דבורקין"}, {"name": "zcrm_4508195000006845465 לימור", "phone": "נחום"}, {"name": "zcrm_4508195000006829076 מאיה", "phone": "סירוטה פלזנשולב"}, {"name": "zcrm_4508195000006827798 InbaI", "phone": "Yancovich"}, {"name": "zcrm_4508195000006823852 אביב", "phone": "אברהם"}, {"name": "zcrm_4508195000006820546 ריטה", "phone": "קריבילביץ"}, {"name": "zcrm_4508195000006820041 עדי", "phone": "אסולין"}, {"name": "zcrm_4508195000006816138 הדס", "phone": "לוי"}, {"name": "zcrm_4508195000006816015 עינב", "phone": "לוי"}, {"name": "zcrm_4508195000006815559 אורטל", "phone": "בנג׳ו"}, {"name": "zcrm_4508195000006815474 רחל", "phone": "סיבוני"}, {"name": "zcrm_4508195000006815169 מאיה", "phone": "קרונזון לבנשטיין"}, {"name": "zcrm_4508195000006814390 טניה יולדת חשון פה", "phone": "פה"}, {"name": "zcrm_4508195000006814389 מדלן יולדת חשון פה", "phone": "פה"}, {"name": "zcrm_4508195000006814388 לירן יולדת חשון פה", "phone": "פה"}, {"name": "zcrm_4508195000006814387 יובל מונצרש יולדת חשון פה", "phone": "פה"}, {"name": "zcrm_4508195000006813339 מעיין", "phone": "אורן"}, {"name": "zcrm_4508195000006812769 קרין", "phone": "ברוש"}, {"name": "zcrm_4508195000006793719 שגית", "phone": "מרציאנו"}, {"name": "zcrm_4508195000006793149 ריטה כלפון", "phone": "כלפון יולדת חשון פה"}, {"name": "zcrm_4508195000006793148 ירדן ג'ורנו יולדת חשון פה", "phone": "חשון פה"}, {"name": "zcrm_4508195000006792801 קארין", "phone": "שוודרון"}, {"name": "zcrm_4508195000006792768 ענבל", "phone": "אהרון אזרד"}, {"name": "zcrm_4508195000006792747 רומינה", "phone": "הלר יפת"}, {"name": "zcrm_4508195000006792614 דניאל", "phone": "דוידוביץ"}, {"name": "zcrm_4508195000006770104 אור", "phone": "אמויאל"}, {"name": "zcrm_4508195000006770103 צחי", "phone": "מרציאנו"}, {"name": "zcrm_4508195000006770101 ענבל", "phone": "מלוך מזוז"}, {"name": "zcrm_4508195000006770098 נתי", "phone": "מזוז"}, {"name": "zcrm_4508195000006770097 מור", "phone": "עטיה"}, {"name": "zcrm_4508195000006770096 עמית", "phone": "מלוך מזוז"}, {"name": "zcrm_4508195000006770095 לימור", "phone": "בן מנשה"}, {"name": "zcrm_4508195000006770094 נועה", "phone": "אוביך"}, {"name": "zcrm_4508195000006770001 אילנית אמויאל", "phone": "-"}, {"name": "zcrm_4508195000006681113 צליל", "phone": "A"}, {"name": "zcrm_4508195000006681003 נתנאל", "phone": "קדוש"}, {"name": "zcrm_4508195000006678096 לובה", "phone": "אברהם"}, {"name": "zcrm_4508195000006677105 עדי", "phone": "מתוק"}, {"name": "zcrm_4508195000006677095 אולגה", "phone": "וול"}, {"name": "zcrm_4508195000006676203 שיר", "phone": "גנץ"}, {"name": "zcrm_4508195000006675366 אלעד", "phone": "בחובר"}, {"name": "zcrm_4508195000006674220 עמי", "phone": "צפריר"}, {"name": "zcrm_4508195000006674166 מאיה", "phone": "קפליאן"}, {"name": "zcrm_4508195000006673200 שולמית", "phone": "זרביב"}, {"name": "zcrm_4508195000006672134 אלה", "phone": "חייט"}, {"name": "zcrm_4508195000006672126 גילי", "phone": "הרשקו"}, {"name": "zcrm_4508195000006672081 נוי", "phone": "בוזי"}, {"name": "zcrm_4508195000006672064 חגית", "phone": "זוהר קדוש"}, {"name": "zcrm_4508195000006670212 אנה", "phone": "קודן"}, {"name": "zcrm_4508195000006670204 סהר", "phone": "לוי"}, {"name": "zcrm_4508195000006670114 סבינה", "phone": "מאיר"}, {"name": "zcrm_4508195000006670079 לירי", "phone": "פחימה"}, {"name": "zcrm_4508195000006669187 אורטל", "phone": "רוטבוים"}, {"name": "zcrm_4508195000006669140 שרון", "phone": "רטר"}, {"name": "zcrm_4508195000006668175 מזי", "phone": "גופני"}, {"name": "zcrm_4508195000006667530 שני", "phone": "בראון"}, {"name": "zcrm_4508195000006667160 נופר", "phone": "קורקוס"}, {"name": "zcrm_4508195000006666298 שקד", "phone": "אמויאל"}, {"name": "zcrm_4508195000006666156 לירון", "phone": "עזרא"}, {"name": "zcrm_4508195000006635002 רועי", "phone": "תרזי"}, {"name": "zcrm_4508195000006602734 יפה", "phone": "חיימוביץ"}, {"name": "zcrm_4508195000006602386 מידן", "phone": "לירן"}, {"name": "zcrm_4508195000006595082 שרה", "phone": "ינקלביץ"}, {"name": "zcrm_4508195000006564526 אורית", "phone": "מרציאנו"}, {"name": "zcrm_4508195000006524002 אביאל", "phone": "כהן"}, {"name": "zcrm_4508195000006523633 הראל", "phone": "דורון"}, {"name": "zcrm_4508195000006523013 יונתן", "phone": "ממן"}, {"name": "zcrm_4508195000006523011 ציון", "phone": "שמול"}, {"name": "zcrm_4508195000006444066 כוכי", "phone": "אשכנזי"}, {"name": "zcrm_4508195000006411802 כוכי", "phone": "אשכנזי"}, {"name": "zcrm_4508195000006409002 סופיה יולדת", "phone": "פד"}, {"name": "zcrm_4508195000006409001 גל רוזנברג יולדת", "phone": "פד"}, {"name": "zcrm_4508195000006348545 נתנאלה שכנה יולדת", "phone": "פד"}, {"name": "zcrm_4508195000006304096 הילה פיין יולדת", "phone": "פד"}, {"name": "zcrm_4508195000006304095 רותם כהן יולדת", "phone": "פד"}, {"name": "zcrm_4508195000006281798 יאיר", "phone": "סולימרסקי"}, {"name": "zcrm_4508195000006281797 רועי", "phone": "סולימרסקי"}, {"name": "zcrm_4508195000006281796 אייל", "phone": "פאוקר"}, {"name": "zcrm_4508195000006281795 עידן", "phone": "מויאל"}, {"name": "zcrm_4508195000006281789 איתן", "phone": "מור יוסף"}, {"name": "zcrm_4508195000006281788 אייל", "phone": "מור יוסף"}, {"name": "zcrm_4508195000006281785 שרון", "phone": "שטיין"}, {"name": "zcrm_4508195000006281784 שירז", "phone": "עזר"}, {"name": "zcrm_4508195000006281783 צח", "phone": "בוגטוס"}, {"name": "zcrm_4508195000006281781 נחמה", "phone": "גרינברג"}, {"name": "zcrm_4508195000006281779 אלעד", "phone": "לידור"}, {"name": "zcrm_4508195000006281776 הגר", "phone": "שטיין"}, {"name": "zcrm_4508195000006281775 כפיר", "phone": "הוברמן"}, {"name": "zcrm_4508195000006281771 כוכי", "phone": "סולימרסקי"}, {"name": "zcrm_4508195000006281767 ליאם", "phone": "שטיין"}, {"name": "zcrm_4508195000006281763 עפרי", "phone": "עזר"}, {"name": "zcrm_4508195000006281762 שמעון", "phone": "ליבשיץ"}, {"name": "zcrm_4508195000006281761 סער", "phone": "מרציאנו"}, {"name": "zcrm_4508195000006281760 אלעד", "phone": "עזר"}, {"name": "zcrm_4508195000006281757 Tomas", "phone": "Sultani"}, {"name": "zcrm_4508195000006141042 אורטל נחום אבו", "phone": "עבו"}, {"name": "zcrm_4508195000006070252 איילת אלפסי יולדת מנחם אב פד", "phone": "-"}, {"name": "zcrm_4508195000006063763 רואי אמא מיכל", "phone": "אבוטבול"}, {"name": "zcrm_4508195000006038678 חן", "phone": "כהן"}, {"name": "zcrm_4508195000005850651 דורית", "phone": "קוסמטיקאית"}, {"name": "zcrm_4508195000005695110 שלומית", "phone": "שמו יולדת אדר פה"}, {"name": "zcrm_4508195000005658710 אביתר", "phone": "כהן"}, {"name": "zcrm_4508195000005658708 אלירן", "phone": "לוליאן"}, {"name": "zcrm_4508195000005658707 שי", "phone": "אברמוב"}, {"name": "zcrm_4508195000005658704 איתי", "phone": "הררי"}, {"name": "zcrm_4508195000005658703 אבי", "phone": "אברמוב"}, {"name": "zcrm_4508195000005658556 נועם", "phone": "הררי"}, {"name": "zcrm_4508195000005658287 טל", "phone": "סמירה"}, {"name": "zcrm_4508195000005658286 סיון", "phone": "הררי"}, {"name": "zcrm_4508195000005658279 אולגה", "phone": "אברמוב"}, {"name": "zcrm_4508195000005658271 ליאת", "phone": "כהן"}, {"name": "zcrm_4508195000005632704 ניר בעל יולדת מריקי", "phone": "-"}, {"name": "zcrm_4508195000005361874 שיר", "phone": "אביטן יולדת אייר פד"}, {"name": "zcrm_4508195000005361873 אילנה בלוך יולדת", "phone": "פד"}, {"name": "zcrm_4508195000005357192 יעל", "phone": "מנחם"}, {"name": "zcrm_4508195000005346921 חנה", "phone": "ניסים"}, {"name": "zcrm_4508195000005338206 חנה בן חמו", "phone": "-"}, {"name": "zcrm_4508195000005302800 לירז", "phone": "בחכמה"}, {"name": "zcrm_4508195000005297803 אליאור", "phone": "אשכנזי"}, {"name": "zcrm_4508195000005124230 ג׳ניה יולדת", "phone": "פד"}, {"name": "zcrm_4508195000005124228 צופית אדרי יולדת", "phone": "פד"}, {"name": "zcrm_4508195000005124003 שירז יולדת", "phone": "פד"}, {"name": "zcrm_4508195000005124002 נועם הורנשטיין יולדת", "phone": "פד"}, {"name": "zcrm_4508195000005124001 מורן דיאמנט יולדת", "phone": "ניסן פד"}, {"name": "zcrm_4508195000005102134 רפאל", "phone": "שני"}, {"name": "zcrm_4508195000005098066 עליזה", "phone": "פרי"}, {"name": "zcrm_4508195000005098019 מיכאל", "phone": "פינקל"}, {"name": "zcrm_4508195000005072878 שקד", "phone": "דיאמנט יולדת ניסן פד"}, {"name": "zcrm_4508195000005049955 בר", "phone": "כהן"}, {"name": "zcrm_4508195000005047285 חנה", "phone": "רחלמן בכר"}, {"name": "zcrm_4508195000005047275 אביב", "phone": "אביטן"}, {"name": "zcrm_4508195000005033787 שלמה ורבקה", "phone": "מויאל"}, {"name": "zcrm_4508195000004997249 אופיר", "phone": "צבי"}, {"name": "zcrm_4508195000004997235 אושר", "phone": "לוי"}, {"name": "zcrm_4508195000004997230 אסף", "phone": "מרסיאנו"}, {"name": "zcrm_4508195000004997222 אנה", "phone": "קבלי"}, {"name": "zcrm_4508195000004997221 צחי", "phone": "קבלי"}, {"name": "zcrm_4508195000004997220 קלייר", "phone": "בן דרור"}, {"name": "zcrm_4508195000004996484 אוראל", "phone": "משולם"}, {"name": "zcrm_4508195000004996466 אדיר", "phone": "אלון"}, {"name": "zcrm_4508195000004996429 דיקלה", "phone": "ברקוביץ"}, {"name": "zcrm_4508195000004996423 ליאור", "phone": "פנהאולה"}, {"name": "zcrm_4508195000004897024 רבקה כהן שיעור", "phone": "-"}, {"name": "zcrm_4508195000004793216 ליאת יולדת אדר ב", "phone": "ביגר"}, {"name": "zcrm_4508195000004793215 פרח יולדת אדר ב", "phone": "מנשה"}, {"name": "zcrm_4508195000004793214 דני יולדת אדר", "phone": "פד"}, {"name": "zcrm_4508195000004793213 שירלי יולדת אדר ב פד", "phone": "סיידלר"}, {"name": "zcrm_4508195000004766279 נועה", "phone": "בר לב"}, {"name": "zcrm_4508195000004756978 שושי חברה", "phone": "מילי"}, {"name": "zcrm_4508195000004756235 חנה", "phone": "ליזרוביץ"}, {"name": "zcrm_4508195000004754644 מיכל", "phone": "מנשה"}, {"name": "zcrm_4508195000004564785 מירן יולדת אדר", "phone": "פד"}, {"name": "zcrm_4508195000004564784 נטלי ממן יולדת אדר", "phone": "פד"}, {"name": "zcrm_4508195000004564783 סיון דורון יולדת אדר", "phone": "פד"}, {"name": "zcrm_4508195000004564782 ריקה שיין אביב יולדת אדר", "phone": "פד"}, {"name": "zcrm_4508195000004564781 שירן", "phone": "קורן"}, {"name": "zcrm_4508195000004138478 נוי", "phone": "לוי"}, {"name": "zcrm_4508195000004113239 שירה", "phone": "הר נס"}, {"name": "zcrm_4508195000004113238 עינב", "phone": "אמסלם"}, {"name": "zcrm_4508195000004113237 אורטל", "phone": "אהרוני יולדת חשון פו"}, {"name": "zcrm_4508195000004113236 נוי", "phone": "כחלון"}, {"name": "zcrm_4508195000004113235 לבני", "phone": "צבי"}, {"name": "zcrm_4508195000004113234 ענהאל", "phone": "נוביצקי"}, {"name": "zcrm_4508195000004113233 שרון", "phone": "סטון"}, {"name": "zcrm_4508195000004108008 אורית", "phone": "ברד"}, {"name": "zcrm_4508195000003921677 מילי", "phone": "אלנקוה"}, {"name": "zcrm_4508195000003879014 יולי", "phone": "ביטון"}, {"name": "zcrm_4508195000003874359 גלית", "phone": "מקדסי"}, {"name": "zcrm_4508195000003813558 נועה", "phone": "חרובי"}, {"name": "zcrm_4508195000003813557 גילי נמירובסקי יולדת", "phone": "פד"}, {"name": "zcrm_4508195000003813555 חיה שומנפלד יולדת", "phone": "פד"}, {"name": "zcrm_4508195000003774330 נטלי", "phone": "זנו"}, {"name": "zcrm_4508195000003753403 הדס", "phone": "פרנקל"}, {"name": "zcrm_4508195000003614034 קטיה", "phone": "קרזנר"}, {"name": "zcrm_4508195000003609073 טל", "phone": "פריאל"}, {"name": "zcrm_4508195000003608902 ענבל", "phone": "סורוקה"}, {"name": "zcrm_4508195000003608269 אנה", "phone": "כהן"}, {"name": "zcrm_4508195000003606995 אתי", "phone": "הופמן"}, {"name": "zcrm_4508195000003567066 עומר", "phone": "קרונזון"}, {"name": "zcrm_4508195000003566042 מיכל לנדאו יולדת", "phone": "פד"}, {"name": "zcrm_4508195000003565613 גיל", "phone": "ביגר"}, {"name": "zcrm_4508195000003565488 עינת", "phone": "ביטון"}, {"name": "zcrm_4508195000003476418 לישר", "phone": "בכר"}, {"name": "zcrm_4508195000003476401 רות", "phone": "לוי"}, {"name": "zcrm_4508195000003466392 אפרת", "phone": "כהן"}, {"name": "zcrm_4508195000003457978 אפרת", "phone": "נחום"}, {"name": "zcrm_4508195000003378121 רינת", "phone": "בקומה"}, {"name": "zcrm_4508195000003374092 בת אל ואנונו יולדת", "phone": "פג"}, {"name": "zcrm_4508195000003374091 שני שלום יהונתן יולדת", "phone": "פג"}, {"name": "zcrm_4508195000003360025 אורטל מכרמיאל", "phone": "-"}, {"name": "zcrm_4508195000003360024 מאי הוברמן יולדת אלול פג", "phone": "-"}, {"name": "zcrm_4508195000003239874 שרון טרייגר יולדת", "phone": "פג"}, {"name": "zcrm_4508195000003239873 הדס אלין יולדת", "phone": "פג"}, {"name": "zcrm_4508195000003239872 נסרין יולדת", "phone": "פג"}, {"name": "zcrm_4508195000003239871 הילה", "phone": "ויסמן יולדת אלול פג"}, {"name": "zcrm_4508195000003029321 סטפני יולדת אלול", "phone": "פג"}, {"name": "zcrm_4508195000002943210 אירי מלמוד יולדת אב פג", "phone": "-"}, {"name": "zcrm_4508195000002943208 אלה אקולנקו יולדת אב פג", "phone": "-"}, {"name": "zcrm_4508195000002943207 רותם בלאו יולדת אב פג", "phone": "-"}, {"name": "zcrm_4508195000002943206 מור מריומה יולדת אב פג", "phone": "-"}, {"name": "zcrm_4508195000002943205 יגאל", "phone": "שפירא"}, {"name": "zcrm_4508195000002917962 מאור", "phone": "צ'רני יחזקאל"}, {"name": "zcrm_4508195000002913456 רועי", "phone": "תייר"}, {"name": "zcrm_4508195000002912739 ענבר", "phone": "ביבי לירז"}, {"name": "zcrm_4508195000002912370 מיכל", "phone": "מושקוביץ"}, {"name": "zcrm_4508195000002867514 אירה", "phone": "לימור"}, {"name": "zcrm_4508195000002867511 יואב", "phone": "לימור"}, {"name": "zcrm_4508195000002867509 יוסי", "phone": "שמאי"}, {"name": "zcrm_4508195000002867508 דניאל", "phone": "ספקטור"}, {"name": "zcrm_4508195000002867504 איירה", "phone": "לימור"}, {"name": "zcrm_4508195000002860163 גבריאל", "phone": "דבורקין"}, {"name": "zcrm_4508195000002854635 נורית", "phone": "אופן"}, {"name": "zcrm_4508195000002854257 שירה", "phone": "גלעד"}, {"name": "zcrm_4508195000002854185 נעמי", "phone": "שמואל"}, {"name": "zcrm_4508195000002854165 רינת שהרבני", "phone": "רינת"}, {"name": "zcrm_4508195000002853820 איילת", "phone": "קופר"}, {"name": "zcrm_4508195000002853694 שולמית", "phone": "Vaknin"}, {"name": "zcrm_4508195000002853686 אידה יהודית", "phone": "רזלאוי"}, {"name": "zcrm_4508195000002853527 יוליה", "phone": "ביטון"}, {"name": "zcrm_4508195000002853473 איתן ישראל", "phone": "פוליאקובסקי"}, {"name": "zcrm_4508195000002853141 מעוז", "phone": "טבק"}, {"name": "zcrm_4508195000002852588 שי", "phone": "אדרי"}, {"name": "zcrm_4508195000002852380 יותם ודניאל", "phone": "פפו"}, {"name": "zcrm_4508195000002852332 עדי להב יולדת", "phone": "פג"}, {"name": "zcrm_4508195000002795298 אלינור ספקטור יולדת תמוז פג וחשון פו", "phone": "-"}, {"name": "zcrm_4508195000002795297 דורין דהן יולדת תמוז פג", "phone": "דהן"}, {"name": "zcrm_4508195000002795008 יעל עבדת יולדת אב פג", "phone": "-"}, {"name": "zcrm_4508195000002795007 תי כלפון יולדת תמוז פג", "phone": "-"}, {"name": "zcrm_4508195000002656250 שגיא", "phone": "יאבלונקה"}, {"name": "zcrm_4508195000002656249 יעקב", "phone": "יאבלונקה"}, {"name": "zcrm_4508195000002648009 לירון", "phone": "דהן"}, {"name": "zcrm_4508195000002634239 חן יהב יולדת סיון פג", "phone": "ליה בנש"}, {"name": "zcrm_4508195000002634230 טל אזרואל יולדת סיון פג", "phone": "אזרואל"}, {"name": "zcrm_4508195000002634220 שיר גולני יולדת סיון פג", "phone": "-"}, {"name": "zcrm_4508195000002615318 פלא", "phone": "אלדר"}, {"name": "zcrm_4508195000002615317 אדווה", "phone": "אלדר"}, {"name": "zcrm_4508195000002615215 חן יולדת סיון פג", "phone": "וייסטוך"}, {"name": "zcrm_4508195000002563001 הילה בלום יולדת סיון פג", "phone": "-"}, {"name": "zcrm_4508195000002517740 איתן", "phone": "שמרלין"}, {"name": "zcrm_4508195000002517739 יוליה", "phone": "שמרלין"}, {"name": "zcrm_4508195000002517158 אלינה", "phone": "אדר"}, {"name": "zcrm_4508195000002420771 ליאת", "phone": "גבריאל"}, {"name": "zcrm_4508195000002397289 יניב", "phone": "ביטון"}, {"name": "zcrm_4508195000002397288 ינאי", "phone": "ביטון"}, {"name": "zcrm_4508195000002346068 עטרה", "phone": "דגן"}, {"name": "zcrm_4508195000002345258 דורית", "phone": "יפת"}, {"name": "zcrm_4508195000002343188 לאה מרחוב חמדה", "phone": "-"}, {"name": "zcrm_4508195000002341315 אורלי", "phone": "גרינברג"}, {"name": "zcrm_4508195000002341136 לירון", "phone": "פדידה"}, {"name": "zcrm_4508195000002335015 עופרה", "phone": "אמסלם"}, {"name": "zcrm_4508195000002334802 ניצן גולדשטיין יולדת אייר פג", "phone": "-"}, {"name": "zcrm_4508195000002334801 דקל", "phone": "ברודסלי יולדת אייר פג"}, {"name": "zcrm_4508195000002334800 הדר שליו יולדת אייר פג", "phone": "-"}, {"name": "zcrm_4508195000002261193 עידו", "phone": "דניאלי"}, {"name": "zcrm_4508195000002259029 אלכס", "phone": "לוין"}, {"name": "zcrm_4508195000002259028 ניומה", "phone": "גרוסמן"}, {"name": "zcrm_4508195000002259027 רחל", "phone": "רוימי אמסלם"}, {"name": "zcrm_4508195000002259026 טובה", "phone": "מזוז"}, {"name": "zcrm_4508195000002229199 אריק", "phone": "צור"}, {"name": "zcrm_4508195000002229197 אנה", "phone": "-"}, {"name": "zcrm_4508195000002226037 רינה", "phone": "זיגדון"}, {"name": "zcrm_4508195000002226036 אברהמי", "phone": "שמואל"}, {"name": "zcrm_4508195000002218457 אריאל", "phone": "שרגאי"}, {"name": "zcrm_4508195000002218401 אריאלה", "phone": "שמילוביץ"}, {"name": "zcrm_4508195000002202034 ליאור", "phone": "שמואל וינטרוב יולדת אב פג"}, {"name": "zcrm_4508195000002194134 אורי", "phone": "בן ארי"}, {"name": "zcrm_4508195000002188933 נועה", "phone": "פפו"}, {"name": "zcrm_4508195000002188930 איתי", "phone": "שליו"}, {"name": "zcrm_4508195000002164606 ענת", "phone": "רובין"}, {"name": "zcrm_4508195000002149326 שרית", "phone": "מאיר"}, {"name": "zcrm_4508195000002139557 רון", "phone": "חנצינסקי"}, {"name": "zcrm_4508195000002137890 מעין", "phone": "גלעד אילוז יולדת אלול פג"}, {"name": "zcrm_4508195000002130978 נתנה", "phone": "אוחנה"}, {"name": "zcrm_4508195000002130974 מאי", "phone": "טולידאנו חדש"}, {"name": "zcrm_4508195000002130973 מילי אלנקוה תופרת", "phone": "פרס"}, {"name": "zcrm_4508195000002125529 מור", "phone": "זהבי"}, {"name": "zcrm_4508195000002090001 ספיר", "phone": "שמש יולדת אלול פג"}, {"name": "zcrm_4508195000002059713 רויטל ליניאל יולדת ניסן פג", "phone": "-"}, {"name": "zcrm_4508195000002014033 נועם", "phone": "ראובן"}, {"name": "zcrm_4508195000001996519 ריקי", "phone": "ולדמן"}, {"name": "zcrm_4508195000001957203 סיגלית", "phone": "שלום"}, {"name": "zcrm_4508195000001948303 רועי", "phone": "מלכא"}, {"name": "zcrm_4508195000001848626 ליאור", "phone": "פלמנבוים יולדת אדר פג"}, {"name": "zcrm_4508195000001848623 מרין ביטון יולדת אדר פג", "phone": "-"}, {"name": "zcrm_4508195000001848622 חן אמיר יולדת אדר פג", "phone": "-"}, {"name": "zcrm_4508195000001845306 חבצלת", "phone": "לירז"}, {"name": "zcrm_4508195000001836949 נדב", "phone": "אמיר"}, {"name": "zcrm_4508195000001753023 שרה", "phone": "רוטברג אחראית מועדון דיירים"}, {"name": "zcrm_4508195000001745639 ליאור", "phone": "חלטניק"}, {"name": "zcrm_4508195000001745575 ענת", "phone": "חזות"}, {"name": "zcrm_4508195000001745559 סיוון", "phone": "ביטרמן"}, {"name": "zcrm_4508195000001745488 אירנה", "phone": "בלקין"}, {"name": "zcrm_4508195000001724891 אלה", "phone": "רביבו"}, {"name": "zcrm_4508195000001700871 ניר", "phone": "מזרחי"}, {"name": "zcrm_4508195000001694307 נועם סוקול יולדת אדר פג", "phone": "סוקול"}, {"name": "zcrm_4508195000001659060 אוראל יולדת שבט פג", "phone": "קאייקוב לוגסי"}, {"name": "zcrm_4508195000001648452 צביה איטח יולדת שבט פג", "phone": "?"}, {"name": "zcrm_4508195000001648451 עמית מנחם יולדת שבט פג", "phone": "-"}, {"name": "zcrm_4508195000001648450 נדב", "phone": "איטח"}, {"name": "zcrm_4508195000001648448 ריטה ארמוטוב יולדת שבט פג", "phone": "-"}, {"name": "zcrm_4508195000001648447 טל ויסמן יולדת שבט פג", "phone": "-"}, {"name": "zcrm_4508195000001648443 לירון לדרמן יולדת שבט פג", "phone": "-"}, {"name": "zcrm_4508195000001648442 דנה יוסלבסקי יולדת שבט פג", "phone": "-"}, {"name": "zcrm_4508195000001605367 ענבל", "phone": "מזרחי"}, {"name": "zcrm_4508195000001605366 קארן", "phone": "לוי"}, {"name": "zcrm_4508195000001605364 סיגל בורשטיין", "phone": "בורשטיין"}, {"name": "zcrm_4508195000001605017 יורי (אוריאל בן צבי)", "phone": "דוידוב"}, {"name": "zcrm_4508195000001605016 ויקטוריה", "phone": "צינמן"}, {"name": "zcrm_4508195000001586095 צליל יולדת שבט פג", "phone": "-"}, {"name": "zcrm_4508195000001560555 רוית אלמוג שכנה יולדת טבת פג", "phone": "-"}, {"name": "zcrm_4508195000001560554 דינה", "phone": "רותם"}, {"name": "zcrm_4508195000001527194 גל", "phone": "כרמלי"}, {"name": "zcrm_4508195000001527184 עדי", "phone": "אזולאי יולדת טבת פכ"}, {"name": "zcrm_4508195000001527158 אופל אניגר יולדת טבת פג", "phone": "-"}, {"name": "zcrm_4508195000001527141 אופיר יולדת טבת פג", "phone": "-"}, {"name": "zcrm_4508195000001419382 רינת", "phone": "שהרבני"}, {"name": "zcrm_4508195000001268753 נהג מונית בניין מבוגר אבנר", "phone": "-"}, {"name": "zcrm_4508195000001242782 עומרי", "phone": "בלמס"}, {"name": "zcrm_4508195000001242501 טניה פינקל יולדת כסלו פג", "phone": "-"}, {"name": "zcrm_4508195000001242500 ניסן יולדת כסלו פג", "phone": "-"}, {"name": "zcrm_4508195000001242499 טל רוזן יולדת כסלו פג", "phone": "-"}, {"name": "zcrm_4508195000001242497 מורן יולדת נווה שאנן", "phone": "-"}, {"name": "zcrm_4508195000001207418 עומר", "phone": "שטיינר"}, {"name": "zcrm_4508195000001207400 נתנאל", "phone": "בלייכר"}, {"name": "zcrm_4508195000001118019 לילך", "phone": "עשור"}, {"name": "zcrm_4508195000001118018 אלון", "phone": "עשור"}, {"name": "zcrm_4508195000001118017 דוד", "phone": "עשור"}, {"name": "zcrm_4508195000001077387 לודמילה קומה 3 יולדת כסלו פג", "phone": "-"}, {"name": "zcrm_4508195000001067469 יהונתן", "phone": "בלייכר"}, {"name": "zcrm_4508195000001067468 שירה", "phone": "בלייכר"}, {"name": "zcrm_4508195000001067465 יעל פורגס יולדת", "phone": "פג"}, {"name": "zcrm_4508195000001067464 יסמין יולדת", "phone": "פג"}, {"name": "zcrm_4508195000001065774 רעות יולדת", "phone": "פג"}, {"name": "zcrm_4508195000001065559 שירי לוין יולדת", "phone": "פג"}, {"name": "zcrm_4508195000001065227 אנג'לה פנתה בפייסבוק יולדת", "phone": "פג"}, {"name": "zcrm_4508195000001065226 אלון לובל", "phone": "מצווה"}, {"name": "zcrm_4508195000001063743 נילי יולדת", "phone": "פג"}, {"name": "zcrm_4508195000001063742 סילבי יולדת", "phone": "פג"}, {"name": "zcrm_4508195000001063256 רוני שני יולדת", "phone": "פג"}, {"name": "zcrm_4508195000001063022 אורית פרל יולדת", "phone": "פג"}, {"name": "zcrm_4508195000001063021 אופירי לובל", "phone": "מצווה"}, {"name": "zcrm_4508195000001058339 מור הדר יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000969355 שני לוי מזרחי יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000969354 רוני שני יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000969353 רעות יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000969352 שירי לוין יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000969351 נילי יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000969350 אורית פרל יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000969349 חן יולדת סיון ו", "phone": "פג"}, {"name": "zcrm_4508195000000969347 סילבי יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000969346 אנג'לה פנתה בפייסבוק יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000969345 מור הדר יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000969344 יסמין יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000969343 יעל פורגס יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000969342 חבצלת", "phone": "לירז"}, {"name": "zcrm_4508195000000949143 אנה", "phone": "קודן"}, {"name": "zcrm_4508195000000949141 שני לוי מזרחי יולדת", "phone": "פג"}, {"name": "zcrm_4508195000000924408 שיר", "phone": "חנוכה פדידה"}, {"name": "zcrm_4508195000000893555 ראובן", "phone": "קרוננפלד"}, {"name": "zcrm_4508195000000893553 גננת מפל", "phone": "Levin"}, {"name": "zcrm_4508195000000893550 אביב", "phone": "נגרר"}, {"name": "zcrm_4508195000000893548 נופר", "phone": "בילו גן קורל"}, {"name": "zcrm_4508195000000893544 יונתן", "phone": "כהן"}, {"name": "zcrm_4508195000000893543 אריה", "phone": "כהן"}, {"name": "zcrm_4508195000000893539 חרמון", "phone": "פרלה"}, {"name": "zcrm_4508195000000893538 ליאור", "phone": "אוסי גן שונית"}, {"name": "zcrm_4508195000000893533 איתי", "phone": "קופר"}, {"name": "zcrm_4508195000000893532 יניר", "phone": "שאול"}, {"name": "zcrm_4508195000000893531 מתנאל", "phone": "חיים"}, {"name": "zcrm_4508195000000893529 אלינוי", "phone": "מזוזה"}, {"name": "zcrm_4508195000000893527 ענת", "phone": "גננת"}, {"name": "zcrm_4508195000000893526 עירית", "phone": "איזנברג"}, {"name": "zcrm_4508195000000893517 אלון לובל", "phone": "מצווה"}, {"name": "zcrm_4508195000000893516 אופירי לובל", "phone": "מצווה"}, {"name": "zcrm_4508195000000893508 איימן", "phone": "נגר"}, {"name": "zcrm_4508195000000848412 תקווה", "phone": "כהן"}, {"name": "zcrm_4508195000000848187 רחלי וליאור", "phone": "סנדרוביץ"}, {"name": "zcrm_4508195000000797002 נוי", "phone": "דמארי"}, {"name": "zcrm_4508195000000709114 מיכל", "phone": "שקד"}, {"name": "zcrm_4508195000000366305 אילן", "phone": "ליבוביץ"}, {"name": "zcrm_4508195000000366160 קורל", "phone": "לוי"}, {"name": "zcrm_4508195000000361796 יעקב", "phone": "ממן"}, {"name": "zcrm_4508195000000361178 אלכס", "phone": "פליט"}, {"name": "zcrm_4508195000000361123 יוסף", "phone": "אלבז"}, {"name": "zcrm_4508195000000360798 אלי", "phone": "וולנסקי אליהו"}, {"name": "zcrm_4508195000000360522", "phone": "זילכה שלומי ורותם"}, {"name": "zcrm_4508195000000359815", "phone": "אמויאל ריקי"}, {"name": "zcrm_4508195000000359734 ליהי", "phone": "צבר"}, {"name": "zcrm_4508195000000359720 שושי", "phone": "מושקוביץ"}, {"name": "zcrm_4508195000000358979", "phone": "משפחת אוחנה"}, {"name": "zcrm_4508195000000358939 שלומי וחן", "phone": "חבושה"}, {"name": "zcrm_4508195000000284847 הילה", "phone": "-"}, {"name": "zcrm_4508195000000279875 נעמי שמואל מס אמריקאי", "phone": "-"}, {"name": "zcrm_4508195000000279862 שלמה", "phone": "כהן"}, {"name": "zcrm_4508195000000279856 אלירן", "phone": "בטיש"}, {"name": "zcrm_4508195000000279851 אלי", "phone": "אדר"}, {"name": "zcrm_4508195000000279849 יגאל", "phone": "גולדשטיין"}, {"name": "zcrm_4508195000000279773 יאנינה", "phone": "ליברמן"}, {"name": "zcrm_4508195000000279740 ענת", "phone": "אהרוני"}, {"name": "zcrm_4508195000000279722 דניאל", "phone": "ארונוביץ"}, {"name": "zcrm_4508195000000276951 שירן", "phone": "ביטון"}, {"name": "zcrm_4508195000000276950 תמר", "phone": "מוניץ"}, {"name": "zcrm_4508195000000276949 תמר", "phone": "וולף"}, {"name": "zcrm_4508195000000276906 אוריאל", "phone": "תורג'מן"}, {"name": "zcrm_4508195000000276905 תומר", "phone": "לוי"}, {"name": "zcrm_4508195000000276899 סיתוונית", "phone": "ששון"}, {"name": "zcrm_4508195000000273579 אוהד", "phone": "ששון"}, {"name": "zcrm_4508195000000273571 שרי", "phone": "-"}, {"name": "zcrm_4508195000000273569 שרון", "phone": "האוזר"}, {"name": "zcrm_4508195000000273558 שרה", "phone": "יצחק"}, {"name": "zcrm_4508195000000273474 שמעון", "phone": "אקנין"}, {"name": "zcrm_4508195000000273472 שמעון", "phone": "אוסקר"}, {"name": "zcrm_4508195000000273456 שמוליק", "phone": "התקשר למזוזוות"}, {"name": "zcrm_4508195000000273445 שמואל", "phone": "נחום"}, {"name": "zcrm_4508195000000273411 שלמה", "phone": "בן שלוש"}, {"name": "zcrm_4508195000000273407 שלומית", "phone": "אזרד"}, {"name": "zcrm_4508195000000273406 שלומי", "phone": "חן"}, {"name": "zcrm_4508195000000273404 שלומי", "phone": "קטראריו"}, {"name": "zcrm_4508195000000273403 שלום", "phone": "לוי"}, {"name": "zcrm_4508195000000273397", "phone": "שכנה עובדת עירייה"}, {"name": "zcrm_4508195000000273387 שירן", "phone": "עזריאל"}, {"name": "zcrm_4508195000000273380 שירלי", "phone": "שלום"}, {"name": "zcrm_4508195000000273330 שי", "phone": "עדי"}, {"name": "zcrm_4508195000000273327 דוד", "phone": "שטרית"}, {"name": "zcrm_4508195000000273317 פיני", "phone": "שטיגליץ"}, {"name": "zcrm_4508195000000273313 שחר", "phone": "בגדדי"}, {"name": "zcrm_4508195000000273306 שחר", "phone": "אוביך"}, {"name": "zcrm_4508195000000273289 לרה", "phone": "שוסטרמן"}, {"name": "zcrm_4508195000000273288 שון", "phone": "גרניט"}, {"name": "zcrm_4508195000000273281 שולה", "phone": "אודין"}, {"name": "zcrm_4508195000000273276 יהודית וראובן", "phone": "שהם"}, {"name": "zcrm_4508195000000273273 שבתאי", "phone": "זקר"}, {"name": "zcrm_4508195000000273220", "phone": "רצתה מזוזות"}, {"name": "zcrm_4508195000000269786 רפי", "phone": "חלוויה"}, {"name": "zcrm_4508195000000269776 רעות", "phone": "צימר"}, {"name": "zcrm_4508195000000269775 רעות", "phone": "הראל"}, {"name": "zcrm_4508195000000269749 ריקי", "phone": "שהרבני"}, {"name": "zcrm_4508195000000269701 רחל שכנה", "phone": "-"}, {"name": "zcrm_4508195000000269685 רותי", "phone": "דורון-שטינברג"}, {"name": "zcrm_4508195000000269678 אילנה", "phone": "רוקיטה"}, {"name": "zcrm_4508195000000269674 רועי", "phone": "רביב"}, {"name": "zcrm_4508195000000269658 רון", "phone": "מלול"}, {"name": "zcrm_4508195000000269651 רון", "phone": "לירז"}, {"name": "zcrm_4508195000000269649 רון", "phone": "בן סימון"}, {"name": "zcrm_4508195000000269639 רוית", "phone": "שטיינר"}, {"name": "zcrm_4508195000000269622 משה", "phone": "רוזלאי"}, {"name": "zcrm_4508195000000269621 רוג'ר אברהם ושרה גארסיה", "phone": "רוג'ר אברהם ושרה גארסיה"}, {"name": "zcrm_4508195000000269564 קרנית", "phone": "רק"}, {"name": "zcrm_4508195000000269556 קרן", "phone": "פרוכטר"}, {"name": "zcrm_4508195000000269554 קרן", "phone": "רוזנצוייג"}, {"name": "zcrm_4508195000000269553 קרן אשתו של אלמוג", "phone": "-"}, {"name": "zcrm_4508195000000269535 דניאל", "phone": "קריאף"}, {"name": "zcrm_4508195000000269481 אופיר", "phone": "קטרי"}, {"name": "zcrm_4508195000000269473 לי", "phone": "קזז"}, {"name": "zcrm_4508195000000269446 מישל", "phone": "קונטר"}, {"name": "zcrm_4508195000000269415 דודי", "phone": "קדוש"}, {"name": "zcrm_4508195000000269414 אורלי", "phone": "קדוש"}, {"name": "zcrm_4508195000000269397 קרין", "phone": "מגיורה"}, {"name": "zcrm_4508195000000269396 קארין", "phone": "זוהר"}, {"name": "zcrm_4508195000000269374 שרה", "phone": "צימר"}, {"name": "zcrm_4508195000000269370 ציון סיטי", "phone": "-"}, {"name": "zcrm_4508195000000267033 צחי", "phone": "טואף"}, {"name": "zcrm_4508195000000267026 צח", "phone": "אנטבי"}, {"name": "zcrm_4508195000000267021 צביקה", "phone": "-"}, {"name": "zcrm_4508195000000267005 פרץ", "phone": "מיכאל"}, {"name": "zcrm_4508195000000266928 אירה", "phone": "חזן פלוטקין"}, {"name": "zcrm_4508195000000266912 לאון", "phone": "פינקל"}, {"name": "zcrm_4508195000000266896 פטר", "phone": "ויינטראוב"}, {"name": "zcrm_4508195000000266868 פדיון כפרות", "phone": "-"}, {"name": "zcrm_4508195000000266867 רבקה", "phone": "פדידה"}, {"name": "zcrm_4508195000000266861 פאוקר", "phone": "ילון-שרף"}, {"name": "zcrm_4508195000000266851 ערן", "phone": "דניאל"}, {"name": "zcrm_4508195000000266846 ענת", "phone": "רחמים"}, {"name": "zcrm_4508195000000266810 עידן", "phone": "כהן"}, {"name": "zcrm_4508195000000266799 עידו", "phone": "עזרא"}, {"name": "zcrm_4508195000000266798 עידו", "phone": "מורן"}, {"name": "zcrm_4508195000000266783 עזרא", "phone": "טרזי"}, {"name": "zcrm_4508195000000266780 עופר", "phone": "מרדכי"}, {"name": "zcrm_4508195000000266778 עופר", "phone": "לוי"}, {"name": "zcrm_4508195000000266762 עומר", "phone": "לאון"}, {"name": "zcrm_4508195000000266759 ענבל", "phone": "עוזיאל"}, {"name": "zcrm_4508195000000266744 עובד", "phone": "מכבי"}, {"name": "zcrm_4508195000000266742 עדי", "phone": "אסולין"}, {"name": "zcrm_4508195000000266708 סימן טוב", "phone": "כהן"}, {"name": "zcrm_4508195000000266702 סיגל", "phone": "לוגסי"}, {"name": "zcrm_4508195000000266701 סיגל", "phone": "בן מיור"}, {"name": "zcrm_4508195000000266670 ויקטור", "phone": "סבח"}, {"name": "zcrm_4508195000000266667 סאן", "phone": "מנחם"}, {"name": "zcrm_4508195000000266664 נתן", "phone": "שמואל"}, {"name": "zcrm_4508195000000263311 נפתלי", "phone": "ליבוביץ"}, {"name": "zcrm_4508195000000263298 נעמי", "phone": "שמואל"}, {"name": "zcrm_4508195000000263276 נטע", "phone": "שוורצמן"}, {"name": "zcrm_4508195000000263275 נטלי", "phone": "שטרנשוס"}, {"name": "zcrm_4508195000000263274 נטלי", "phone": "לובל"}, {"name": "zcrm_4508195000000263273 נטלי", "phone": "⁦איפרגן"}, {"name": "zcrm_4508195000000263270 נטאלי", "phone": "סבג"}, {"name": "zcrm_4508195000000263267 מורן", "phone": "נחמני"}, {"name": "zcrm_4508195000000263260 טל", "phone": "נחמני"}, {"name": "zcrm_4508195000000263241 נחום", "phone": "מקדסי"}, {"name": "zcrm_4508195000000263226 נורית", "phone": "חסין"}, {"name": "zcrm_4508195000000263198 נגה", "phone": "שרף"}, {"name": "zcrm_4508195000000263179 מתן", "phone": "סלע"}, {"name": "zcrm_4508195000000263178 מתן", "phone": "סבג"}, {"name": "zcrm_4508195000000263177 מתן", "phone": "מילר"}, {"name": "zcrm_4508195000000263176 מתן", "phone": "גרין"}, {"name": "zcrm_4508195000000263168 לביא", "phone": "-"}, {"name": "zcrm_4508195000000263167", "phone": "משפחת יאבלונקה"}, {"name": "zcrm_4508195000000263153 משה", "phone": "פפו"}, {"name": "zcrm_4508195000000263151 משה", "phone": "מבוגר"}, {"name": "zcrm_4508195000000263096 מרסלו", "phone": "קסל"}, {"name": "zcrm_4508195000000263094 מרסל", "phone": "-"}, {"name": "zcrm_4508195000000263088 מרים", "phone": "שרוני"}, {"name": "zcrm_4508195000000263078 מרים", "phone": "בן שמואל"}, {"name": "zcrm_4508195000000263053 מרב", "phone": "שטרסברג"}, {"name": "zcrm_4508195000000262987 מעוז", "phone": "-"}, {"name": "zcrm_4508195000000260664 מנחם ורותי", "phone": "שטיינברג"}, {"name": "zcrm_4508195000000260614 גבי", "phone": "ממן"}, {"name": "zcrm_4508195000000260601 מלכה", "phone": "מאיר"}, {"name": "zcrm_4508195000000260571 מיכל", "phone": "מוסקוביץ"}, {"name": "zcrm_4508195000000260570 מיכל", "phone": "הדר"}, {"name": "zcrm_4508195000000260559 מיכאל", "phone": "קולצ׳ינסקי"}, {"name": "zcrm_4508195000000260552 מיטל", "phone": "ברזני"}, {"name": "zcrm_4508195000000260551 מיטל", "phone": "אטיאס"}, {"name": "zcrm_4508195000000260550 מיה", "phone": "שומרוני"}, {"name": "zcrm_4508195000000260548 מידן", "phone": "בן שטרית"}, {"name": "zcrm_4508195000000260542 מטלון", "phone": "שי"}, {"name": "zcrm_4508195000000260531 יוסף", "phone": "מזרחי"}, {"name": "zcrm_4508195000000260524 מזל", "phone": "חגי"}, {"name": "zcrm_4508195000000260523 נאות פרס", "phone": "בית ספר"}, {"name": "zcrm_4508195000000260520 מזוזה לוי גינזבורג", "phone": "-"}, {"name": "zcrm_4508195000000260490 מורן שפרן יולדת", "phone": "פד"}, {"name": "zcrm_4508195000000260481 מור", "phone": "דניאלי"}, {"name": "zcrm_4508195000000260479 נדב", "phone": "מוצפי"}, {"name": "zcrm_4508195000000260477 יצחק", "phone": "מוסקוביץ"}, {"name": "zcrm_4508195000000260452 אליהו", "phone": "מויאל"}, {"name": "zcrm_4508195000000260432 מדלן", "phone": "-"}, {"name": "zcrm_4508195000000260421 בלה", "phone": "מאירי קולר"}, {"name": "zcrm_4508195000000260398 מאיר", "phone": "אוחנה"}, {"name": "zcrm_4508195000000260397 מאיר", "phone": "אוחיון"}, {"name": "zcrm_4508195000000260393 מאור", "phone": "בן סימון"}, {"name": "zcrm_4508195000000260363 לנה", "phone": "רוזנצוייג"}, {"name": "zcrm_4508195000000260358 לנה", "phone": "אוחנה"}, {"name": "zcrm_4508195000000256887 לינה", "phone": "יולדת"}, {"name": "zcrm_4508195000000256886 לין אמא של סוהל", "phone": "-"}, {"name": "zcrm_4508195000000256885 לימור", "phone": "סלע"}, {"name": "zcrm_4508195000000256882 לימור", "phone": "דולב"}, {"name": "zcrm_4508195000000256881 לילך", "phone": "שמואל"}, {"name": "zcrm_4508195000000256878 ליטל", "phone": "ניסליש"}, {"name": "zcrm_4508195000000256876 ליטל", "phone": "בצלאל"}, {"name": "zcrm_4508195000000256873 ליהי", "phone": "מרום יולדת אדר פג"}, {"name": "zcrm_4508195000000256872 ליה", "phone": "מינקוב"}, {"name": "zcrm_4508195000000256856 ליאת", "phone": "וימן שליו"}, {"name": "zcrm_4508195000000256854 ליאורה", "phone": "בת של נטלי"}, {"name": "zcrm_4508195000000256853 ליאור", "phone": "שטיין"}, {"name": "zcrm_4508195000000256786 שי", "phone": "לוגסי"}, {"name": "zcrm_4508195000000256785 אמנון", "phone": "לוגסי"}, {"name": "zcrm_4508195000000256772 יוסי", "phone": "לביא"}, {"name": "zcrm_4508195000000256756 כרמלה", "phone": "וישניק"}, {"name": "zcrm_4508195000000256725 שוקי", "phone": "כהן"}, {"name": "zcrm_4508195000000256713 בתאל", "phone": "כהן"}, {"name": "zcrm_4508195000000256712 אפרת", "phone": "כהן"}, {"name": "zcrm_4508195000000256710 איילת", "phone": "כהן"}, {"name": "zcrm_4508195000000256709 אבי", "phone": "כהן"}, {"name": "zcrm_4508195000000256682", "phone": "גולדשטיין"}, {"name": "zcrm_4508195000000256673 ישראל", "phone": "אסולין"}, {"name": "zcrm_4508195000000256633 יראון", "phone": "שפירא"}, {"name": "zcrm_4508195000000256629 יפה", "phone": "גולדשטיין"}, {"name": "zcrm_4508195000000256627 יערה", "phone": "-"}, {"name": "zcrm_4508195000000256625 יעקב", "phone": "עינבר"}, {"name": "zcrm_4508195000000256606 יעקב", "phone": "דונדה"}, {"name": "zcrm_4508195000000256583 יניב", "phone": "מלכה"}, {"name": "zcrm_4508195000000256576 ינאי", "phone": "לביא"}, {"name": "zcrm_4508195000000256565 יילנה", "phone": "שכטמן"}, {"name": "zcrm_4508195000000256550 יחזקאל", "phone": "קיטא"}, {"name": "zcrm_4508195000000256548 ליליה", "phone": "יחזקאל"}, {"name": "zcrm_4508195000000256546 יותם", "phone": "ליבמן"}, {"name": "zcrm_4508195000000256545 יורם", "phone": "בלום"}, {"name": "zcrm_4508195000000253209 יוסף", "phone": "עטיה"}, {"name": "zcrm_4508195000000253161 יוסי", "phone": "בן נעים"}, {"name": "zcrm_4508195000000253156 יונתן צוויבאום", "phone": "-"}, {"name": "zcrm_4508195000000253150 יעל", "phone": "יונה"}, {"name": "zcrm_4508195000000253142 יוליה", "phone": "-"}, {"name": "zcrm_4508195000000253129 יובל", "phone": "פזי"}, {"name": "zcrm_4508195000000253114 יהלי", "phone": "אוחנה"}, {"name": "zcrm_4508195000000253111 יהושוע", "phone": "גל"}, {"name": "zcrm_4508195000000253109 יהודית", "phone": "שחר"}, {"name": "zcrm_4508195000000253054 יגאל", "phone": "כהן"}, {"name": "zcrm_4508195000000253052 יבגני", "phone": "-"}, {"name": "zcrm_4508195000000253029 שלמה", "phone": "טקסיר"}, {"name": "zcrm_4508195000000253024 טלי", "phone": "אראל"}, {"name": "zcrm_4508195000000253023 טלאל", "phone": "שנהר"}, {"name": "zcrm_4508195000000253014 טל", "phone": "בן סימון"}, {"name": "zcrm_4508195000000253009 טינה", "phone": "פוליקובסקי"}, {"name": "zcrm_4508195000000252994 גיא", "phone": "טולדנו"}, {"name": "zcrm_4508195000000252991 יעקב", "phone": "טובול"}, {"name": "zcrm_4508195000000252930", "phone": "חנוכה מודעה"}, {"name": "zcrm_4508195000000252925 חנוך", "phone": "קליינמן רוקח"}, {"name": "zcrm_4508195000000252918 חנה", "phone": "גל"}, {"name": "zcrm_4508195000000252905 חן חבושה יולדת אב פג", "phone": "-"}, {"name": "zcrm_4508195000000252904 חן", "phone": "עזריאל"}, {"name": "zcrm_4508195000000252903 חן", "phone": "לוי"}, {"name": "zcrm_4508195000000252902 חן", "phone": "בעלה של נוגה"}, {"name": "zcrm_4508195000000252878 חמדה", "phone": "בצלאל"}, {"name": "zcrm_4508195000000252874 חוה", "phone": "חליווה"}, {"name": "zcrm_4508195000000252867 חיים", "phone": "שולצמן"}, {"name": "zcrm_4508195000000252855 חיים", "phone": "דהן"}, {"name": "zcrm_4508195000000252842 חיים ג'ורגי", "phone": "-"}, {"name": "zcrm_4508195000000252841 חיים", "phone": "ארנסט"}, {"name": "zcrm_4508195000000252840 חיים", "phone": "סלומון"}, {"name": "zcrm_4508195000000252819 יעקב", "phone": "חזן"}, {"name": "zcrm_4508195000000252803 מאיה", "phone": "חדד"}, {"name": "zcrm_4508195000000250483 יחיאלה", "phone": "זקר"}, {"name": "zcrm_4508195000000250468 איציק", "phone": "זך"}, {"name": "zcrm_4508195000000250466 קרן", "phone": "זינגר"}, {"name": "zcrm_4508195000000250459 זיו", "phone": "פרחים"}, {"name": "zcrm_4508195000000250380 גבריאל", "phone": "וולרי"}, {"name": "zcrm_4508195000000250370 וולף", "phone": "אמיר"}, {"name": "zcrm_4508195000000250347 ואדים", "phone": "-"}, {"name": "zcrm_4508195000000250345 מני", "phone": "כהן"}, {"name": "zcrm_4508195000000250244 הילי", "phone": "מירובסקי"}, {"name": "zcrm_4508195000000250235 שי", "phone": "הולי"}, {"name": "zcrm_4508195000000250227 הודיה לידור", "phone": "לידור"}, {"name": "zcrm_4508195000000250212 יואב", "phone": "האוזר"}, {"name": "zcrm_4508195000000250198 דרור", "phone": "-"}, {"name": "zcrm_4508195000000250186 דקלה", "phone": "רוזנטל"}, {"name": "zcrm_4508195000000246838 דניאלה", "phone": "פלוריסטם"}, {"name": "zcrm_4508195000000246834 דניאל", "phone": "ורדי"}, {"name": "zcrm_4508195000000246833 דנה", "phone": "עבאדי"}, {"name": "zcrm_4508195000000246826 דן", "phone": "עדי"}, {"name": "zcrm_4508195000000246825 דן", "phone": "מינקוב"}, {"name": "zcrm_4508195000000246824 דן", "phone": "לירז"}, {"name": "zcrm_4508195000000246823 דן", "phone": "בזק"}, {"name": "zcrm_4508195000000246788 דינה", "phone": "תבל"}, {"name": "zcrm_4508195000000246786 דינה", "phone": "אברגיל"}, {"name": "zcrm_4508195000000246784 דמיטרי", "phone": "ביילין"}, {"name": "zcrm_4508195000000246762 דורון", "phone": "בן דור"}, {"name": "zcrm_4508195000000246752 דונה", "phone": "אקרברג"}, {"name": "zcrm_4508195000000246751 דוב", "phone": "דולב - בעלה של לימור"}, {"name": "zcrm_4508195000000246746 דודי", "phone": "מרקו"}, {"name": "zcrm_4508195000000246740 דודו", "phone": "נסאר"}, {"name": "zcrm_4508195000000246730 דודו", "phone": "-"}, {"name": "zcrm_4508195000000246710 דוד", "phone": "כהן"}, {"name": "zcrm_4508195000000246691 דוד", "phone": "זפרן"}, {"name": "zcrm_4508195000000246675 דגנית", "phone": "בן שמחון"}, {"name": "zcrm_4508195000000246674 עטרה", "phone": "דגן"}, {"name": "zcrm_4508195000000246664 אתי", "phone": "דבראשוילי"}, {"name": "zcrm_4508195000000246608 ינון", "phone": "גרינברג"}, {"name": "zcrm_4508195000000246607 זאביק", "phone": "גרינברג"}, {"name": "zcrm_4508195000000246599 גריגורי", "phone": "זבולוטוב"}, {"name": "zcrm_4508195000000246595 גננת סיגלית", "phone": "גן אהבה"}, {"name": "zcrm_4508195000000246592 מראת", "phone": "בנדלין"}, {"name": "zcrm_4508195000000246565 גלעד", "phone": "גולדין"}, {"name": "zcrm_4508195000000246560 גלי", "phone": "סוסתיאל"}, {"name": "zcrm_4508195000000246549 גל", "phone": "שווימר"}, {"name": "zcrm_4508195000000246548 גל", "phone": "עבודה"}, {"name": "zcrm_4508195000000246547 מוטי", "phone": "גל"}, {"name": "zcrm_4508195000000246545 גל", "phone": "בירנשטוק"}, {"name": "zcrm_4508195000000246534 גילה", "phone": "-"}, {"name": "zcrm_4508195000000246532 גיל", "phone": "גולו"}, {"name": "zcrm_4508195000000246528 גיא", "phone": "לביא"}, {"name": "zcrm_4508195000000246526 גיא", "phone": "ויזל"}, {"name": "zcrm_4508195000000246524 גיא", "phone": "בן דוד"}, {"name": "zcrm_4508195000000244152 רותם", "phone": "גולדברג"}, {"name": "zcrm_4508195000000244150 תמי", "phone": "גוטסמן"}, {"name": "zcrm_4508195000000244131 גדי", "phone": "לאופר"}, {"name": "zcrm_4508195000000244120 גבאי", "phone": "אוהד מכבי חיפה, קיבלתי מאיסר"}, {"name": "zcrm_4508195000000244109 גבי", "phone": "-"}, {"name": "zcrm_4508195000000244104 ג'אד", "phone": "חדיד"}, {"name": "zcrm_4508195000000244071 שני", "phone": "ברקו"}, {"name": "zcrm_4508195000000244067 אילן", "phone": "ברנס"}, {"name": "zcrm_4508195000000244051 שי", "phone": "ברזני"}, {"name": "zcrm_4508195000000244029 ברוך", "phone": "גבאי"}, {"name": "zcrm_4508195000000244024 עדי", "phone": "ברגר יולדת כסלו פג"}, {"name": "zcrm_4508195000000242998 בני", "phone": "לופטון"}, {"name": "zcrm_4508195000000242996 בני", "phone": "חדד"}, {"name": "zcrm_4508195000000242981 בני", "phone": "בכר"}, {"name": "zcrm_4508195000000242979 יותם", "phone": "פפו"}, {"name": "zcrm_4508195000000242978 דניאל", "phone": "פפו"}, {"name": "zcrm_4508195000000242976 בן", "phone": "רובין"}, {"name": "zcrm_4508195000000242965 בן בנימין", "phone": "פלמנבוים"}, {"name": "zcrm_4508195000000242960 שושנה", "phone": "בן דוד"}, {"name": "zcrm_4508195000000242952 מיכה", "phone": "בן דוד"}, {"name": "zcrm_4508195000000242951 בן", "phone": "גורג'י"}, {"name": "zcrm_4508195000000242947 דולית", "phone": "בלילה"}, {"name": "zcrm_4508195000000242895 בוריס", "phone": "שמרלין"}, {"name": "zcrm_4508195000000242871 אביגיל", "phone": "בהט"}, {"name": "zcrm_4508195000000242858 אשר", "phone": "דהן"}, {"name": "zcrm_4508195000000242856 אשר", "phone": "חסון"}, {"name": "zcrm_4508195000000242847 אשה מבוגרת בית כנסת", "phone": "-"}, {"name": "zcrm_4508195000000242841 ארתור", "phone": "בעלה של אסיה"}, {"name": "zcrm_4508195000000242839 חזי", "phone": "ארמון"}, {"name": "zcrm_4508195000000242838 אריק", "phone": "מירובסקי"}, {"name": "zcrm_4508195000000242825 אריאל", "phone": "ברגר"}, {"name": "zcrm_4508195000000242821 ארטום", "phone": "-"}, {"name": "zcrm_4508195000000242816 רבקה", "phone": "ארונוביץ'"}, {"name": "zcrm_4508195000000240411 אפרת", "phone": "ויזל יולדת שבט פג"}, {"name": "zcrm_4508195000000240402 אסתר", "phone": "מלכא"}, {"name": "zcrm_4508195000000240401 אסתר", "phone": "דונדה"}, {"name": "zcrm_4508195000000240390 אסף", "phone": "סינוואני"}, {"name": "zcrm_4508195000000240387 אסף", "phone": "באבו"}, {"name": "zcrm_4508195000000240379 אסיה", "phone": "-"}, {"name": "zcrm_4508195000000240348 ירין", "phone": "אמסלם"}, {"name": "zcrm_4508195000000240347 אילן", "phone": "אמסלם"}, {"name": "zcrm_4508195000000240345 אמנון", "phone": "וול"}, {"name": "zcrm_4508195000000240323 שלמה", "phone": "אלפסי"}, {"name": "zcrm_4508195000000240314 אלמוג", "phone": "-"}, {"name": "zcrm_4508195000000240311 אלכס", "phone": "זוסמנוביץ"}, {"name": "zcrm_4508195000000240309 אלירן", "phone": "ציפרוט"}, {"name": "zcrm_4508195000000240307 אליעזר", "phone": "שלומוב"}, {"name": "zcrm_4508195000000240305 אליעזר", "phone": "גבאי"}, {"name": "zcrm_4508195000000240298 אליעד", "phone": "פרץ"}, {"name": "zcrm_4508195000000240297 אלינור", "phone": "קידושים"}, {"name": "zcrm_4508195000000240285 אליאורה", "phone": "-"}, {"name": "zcrm_4508195000000240274 אלי", "phone": "גץ"}, {"name": "zcrm_4508195000000240273 אלי", "phone": "יצחק"}, {"name": "zcrm_4508195000000240270 אלון", "phone": "עצמון"}, {"name": "zcrm_4508195000000240268 אלון", "phone": "פרס, פיאלקוב"}, {"name": "zcrm_4508195000000240266 אלון", "phone": "אברמוביץ"}, {"name": "zcrm_4508195000000240258 יעל", "phone": "אלדר"}, {"name": "zcrm_4508195000000240251 אלדר", "phone": "יניב"}, {"name": "zcrm_4508195000000240250 מרטה", "phone": "אלדמע"}, {"name": "zcrm_4508195000000240247 איתן", "phone": "אורלייב"}, {"name": "zcrm_4508195000000240246", "phone": "צ'יזיק"}, {"name": "zcrm_4508195000000240245 איתמר", "phone": "דניאלי"}, {"name": "zcrm_4508195000000240243 איתי", "phone": "דגן"}, {"name": "zcrm_4508195000000240242 איתי", "phone": "בנימין"}, {"name": "zcrm_4508195000000240241 איתי", "phone": "אביב"}, {"name": "zcrm_4508195000000240226 אירנה", "phone": "-"}, {"name": "zcrm_4508195000000240225 אירית", "phone": "לוי"}, {"name": "zcrm_4508195000000240216 איריס", "phone": "גרניט"}, {"name": "zcrm_4508195000000240213 איקה ואברהם", "phone": "ללקי"}, {"name": "zcrm_4508195000000240203 איציק", "phone": "סלמה"}, {"name": "zcrm_4508195000000240201 איציק", "phone": "דרביש"}, {"name": "zcrm_4508195000000240198 איציק", "phone": "אדשוילי"}, {"name": "zcrm_4508195000000240196 אילנית", "phone": "סורקר"}, {"name": "zcrm_4508195000000240192 אילנה", "phone": "-"}, {"name": "zcrm_4508195000000240171 אייל", "phone": "-"}, {"name": "zcrm_4508195000000240170 שירן", "phone": "אייזנקוט"}, {"name": "zcrm_4508195000000240162 יוסי", "phone": "אזרי"}, {"name": "zcrm_4508195000000240159 אושרי", "phone": "זוהר"}, {"name": "zcrm_4508195000000240147 אורנה", "phone": "מירובסקי"}, {"name": "zcrm_4508195000000240139 אורן", "phone": "ליד גינת משחקים"}, {"name": "zcrm_4508195000000240138 אורן", "phone": "עזר"}, {"name": "zcrm_4508195000000240135 אורית", "phone": "חיו"}, {"name": "zcrm_4508195000000240134 אורין", "phone": "בן זוהר"}, {"name": "zcrm_4508195000000240115 אורטל", "phone": "קטרי"}, {"name": "zcrm_4508195000000240114 אורטל", "phone": "נחום"}, {"name": "zcrm_4508195000000240111 אוראל", "phone": "שמול"}, {"name": "zcrm_4508195000000240102 אוראל", "phone": "נאור-סינגר"}, {"name": "zcrm_4508195000000240101 אור", "phone": "רוזנצוויג"}, {"name": "zcrm_4508195000000240100 אור", "phone": "קלינברגר"}, {"name": "zcrm_4508195000000240094 אור", "phone": "-"}, {"name": "zcrm_4508195000000240093 אופק", "phone": "שוורצמן"}, {"name": "zcrm_4508195000000236668 יהודה", "phone": "אוחנה"}, {"name": "zcrm_4508195000000236666 אוהד", "phone": "לימור"}, {"name": "zcrm_4508195000000236657 אודי", "phone": "נקב"}, {"name": "zcrm_4508195000000236638 אדיר", "phone": "דולב"}, {"name": "zcrm_4508195000000236637 אדווה", "phone": "רוזנבלום"}, {"name": "zcrm_4508195000000236620 אברהם", "phone": "בגדדי"}, {"name": "zcrm_4508195000000236595 אביטל", "phone": "דוד"}, {"name": "zcrm_4508195000000236587 אביטל", "phone": "-"}, {"name": "zcrm_4508195000000236580 אבי", "phone": "קרשנובסקי"}, {"name": "zcrm_4508195000000236579 אבי", "phone": "קגן"}, {"name": "zcrm_4508195000000236577 אבי", "phone": "סבג"}, {"name": "zcrm_4508195000000236573 אבי", "phone": "ברקו"}, {"name": "zcrm_4508195000000236570 אבי", "phone": "אלנקווה"}, {"name": "zcrm_4508195000000236568 רפי", "phone": "אבוטבול"}, {"name": "zcrm_4508195000000236567 מרים", "phone": "אבוטבול"}, {"name": "zcrm_4508195000000236566 מיכאל", "phone": "אבוטבול"}, {"name": "zcrm_4508195000000236555 שי", "phone": "אבוחצירה"}, {"name": "zcrm_4508195000000236542 צבר", "phone": "מרום"}, {"name": "zcrm_4508195000000236497 תפארת", "phone": "טל"}, {"name": "zcrm_4508195000000236489 תמר", "phone": "טנדלר"}, {"name": "zcrm_4508195000000236488 תמיר", "phone": "-"}, {"name": "zcrm_4508195000000236484 תום יולדת תשרי", "phone": "-"}, {"name": "zcrm_4508195000000236480 לוי", "phone": "שרף"}, {"name": "zcrm_4508195000000236473 שרית", "phone": "צמרת"}, {"name": "zcrm_4508195000000236470 שרי יולדת", "phone": "-"}, {"name": "zcrm_4508195000000236460 שרה", "phone": "מרקוביץ"}, {"name": "zcrm_4508195000000236443 שני", "phone": "שטיין"}, {"name": "zcrm_4508195000000236442 שני", "phone": "לוי יולדת שבט"}, {"name": "zcrm_4508195000000236441 שני", "phone": "גץ"}, {"name": "zcrm_4508195000000236440 שני", "phone": "בן יוסף"}, {"name": "zcrm_4508195000000236436 שמוליק", "phone": "פדידה"}, {"name": "zcrm_4508195000000236427 שלי", "phone": "מור-יוסף"}, {"name": "zcrm_4508195000000236412 אלה", "phone": "יהושוע"}, {"name": "zcrm_4508195000000236409 שכנה יולדת קומה 5", "phone": "-"}, {"name": "zcrm_4508195000000236407 שירן יולדת תשרי", "phone": "-"}, {"name": "zcrm_4508195000000236406 שירן", "phone": "יולדת סוף אדר"}, {"name": "zcrm_4508195000000236405 שירן", "phone": "זילברמן"}, {"name": "zcrm_4508195000000236404 שירלי", "phone": "צוקר"}, {"name": "zcrm_4508195000000236403 שירי", "phone": "יולדת נועם 5"}, {"name": "zcrm_4508195000000236398 שיר", "phone": "בן דוד"}, {"name": "zcrm_4508195000000236397 שיר", "phone": "ברק"}, {"name": "zcrm_4508195000000236367 שחר", "phone": "אפק"}, {"name": "zcrm_4508195000000236359 שושי", "phone": "-"}, {"name": "zcrm_4508195000000236351 שולמית", "phone": "וקנין"}, {"name": "zcrm_4508195000000233974 רעות", "phone": "בן זקן"}, {"name": "zcrm_4508195000000233961 רבקה", "phone": "פלג"}, {"name": "zcrm_4508195000000233959 ריקי", "phone": "אמויאל"}, {"name": "zcrm_4508195000000233946 רותם", "phone": "לייבוביץ"}, {"name": "zcrm_4508195000000233939 רותם", "phone": "יולדת אדר ב Rotem"}, {"name": "zcrm_4508195000000233938 רותם", "phone": "יולדת"}, {"name": "zcrm_4508195000000233936 רותם", "phone": "זילקה"}, {"name": "zcrm_4508195000000233924 בוריס", "phone": "ג'ינג'יחשוילי"}, {"name": "zcrm_4508195000000233922 רוני", "phone": "מוזס"}, {"name": "zcrm_4508195000000233920 רוית", "phone": "ליטן"}, {"name": "zcrm_4508195000000233919 רויטל", "phone": "כהן"}, {"name": "zcrm_4508195000000233882 רביב קומה 3 דירה 7", "phone": "-"}, {"name": "zcrm_4508195000000233877 קרן", "phone": "שייר"}, {"name": "zcrm_4508195000000233874 קרן", "phone": "חזן"}, {"name": "zcrm_4508195000000233863 קטיה", "phone": "גלבר"}, {"name": "zcrm_4508195000000233861 קטי", "phone": "תורגמן"}, {"name": "zcrm_4508195000000233859 קורל", "phone": "לוי יולדת שבט"}, {"name": "zcrm_4508195000000233837 צליל", "phone": "אוסטרובסקי"}, {"name": "zcrm_4508195000000233805 פנינה", "phone": "טרזי"}, {"name": "zcrm_4508195000000233795 פאולינה", "phone": "מיצביץ"}, {"name": "zcrm_4508195000000233792 ענת", "phone": "חנן"}, {"name": "zcrm_4508195000000233791 ענת", "phone": "וינריב"}, {"name": "zcrm_4508195000000233790 ענת", "phone": "דובי"}, {"name": "zcrm_4508195000000233789 ענת", "phone": "אדלשטיין"}, {"name": "zcrm_4508195000000233788 ענת", "phone": "עקיבא"}, {"name": "zcrm_4508195000000233786 ענבר", "phone": "פזי"}, {"name": "zcrm_4508195000000233781 ענבל", "phone": "פלד יולדת אייר פג"}, {"name": "zcrm_4508195000000233780 ענבל", "phone": "מרקוביץ וימן"}, {"name": "zcrm_4508195000000233778 עינת", "phone": "אליזרוב ישראל"}, {"name": "zcrm_4508195000000233773 מעיין", "phone": "עינבר"}, {"name": "zcrm_4508195000000233761 עדן", "phone": "שטרית"}, {"name": "zcrm_4508195000000233760 עדיאל", "phone": "תורג'מן"}, {"name": "zcrm_4508195000000233749 עדיאל", "phone": "אביטן"}, {"name": "zcrm_4508195000000233727 עדי", "phone": "יולדת ניסן"}, {"name": "zcrm_4508195000000233726 עדי", "phone": "יולדת חשון"}, {"name": "zcrm_4508195000000233725 עדי", "phone": "יולדת אדר פ\"ב"}, {"name": "zcrm_4508195000000233724 עדי", "phone": "רחמימוב"}, {"name": "zcrm_4508195000000233721 סתיו", "phone": "גולומב"}, {"name": "zcrm_4508195000000233719 ספיר אליהו יולדת תמוז פג", "phone": "-"}, {"name": "zcrm_4508195000000233718 ספיר", "phone": "בטיש"}, {"name": "zcrm_4508195000000233715 סלבה", "phone": "בעל יולדת כסלו"}, {"name": "zcrm_4508195000000233714 סימונה", "phone": "לוי זעירא יולדת ניסן פג"}, {"name": "zcrm_4508195000000233713 סימה", "phone": "יערי"}, {"name": "zcrm_4508195000000233711 סיון", "phone": "קליין"}, {"name": "zcrm_4508195000000233710 סיון", "phone": "יולדת תשרי"}, {"name": "zcrm_4508195000000233709 סיוון", "phone": "-"}, {"name": "zcrm_4508195000000233708 סיוון", "phone": "טבק"}, {"name": "zcrm_4508195000000233706 סיון", "phone": "תמם"}, {"name": "zcrm_4508195000000233705 סיוון", "phone": "ממן טשבס"}, {"name": "zcrm_4508195000000233698 נעמה", "phone": "אירוני רוצה לקבל עדכונים"}, {"name": "zcrm_4508195000000233696 ניסים", "phone": "-"}, {"name": "zcrm_4508195000000233693 נטלי", "phone": "שמואלי"}, {"name": "zcrm_4508195000000233688 נטלי", "phone": "חיים"}, {"name": "zcrm_4508195000000233681 נטלי אבוטבול", "phone": "אבוטבול"}, {"name": "zcrm_4508195000000230339 נופר", "phone": "יולדת סיון"}, {"name": "zcrm_4508195000000230338 נופר", "phone": "ריינהרדט"}, {"name": "zcrm_4508195000000230337 נועה", "phone": "שולצמן"}, {"name": "zcrm_4508195000000230331 נועה", "phone": "מילר"}, {"name": "zcrm_4508195000000230330 נועה יולדת פא וסיון פג", "phone": "-"}, {"name": "zcrm_4508195000000230329 נועה", "phone": "רוס"}, {"name": "zcrm_4508195000000230328 נועה", "phone": "יולדת בת אייר מהפייסבוק"}, {"name": "zcrm_4508195000000230321 נועה יולדת אייר ותשרי פד", "phone": "-"}, {"name": "zcrm_4508195000000230320 נועה", "phone": "טרזי"}, {"name": "zcrm_4508195000000230318 נוגה יולדת תאומים שבט", "phone": "-"}, {"name": "zcrm_4508195000000230314 צעק בחנוכה", "phone": "התלונן"}, {"name": "zcrm_4508195000000230306 אסתי", "phone": "טוב לי"}, {"name": "zcrm_4508195000000230296 מרינה", "phone": "שאול"}, {"name": "zcrm_4508195000000230295 מרינה", "phone": "אפשטיין"}, {"name": "zcrm_4508195000000230294 מרינה", "phone": "יולדת חברה של שכנה"}, {"name": "zcrm_4508195000000230283 מרי", "phone": "יולדת שבט"}, {"name": "zcrm_4508195000000230281 מרגלית", "phone": "-"}, {"name": "zcrm_4508195000000230270 מעיין", "phone": "יולדת תשרי"}, {"name": "zcrm_4508195000000230269 מעיין", "phone": "יולדת תמוז"}, {"name": "zcrm_4508195000000230261 מעיין", "phone": "בניין לידינו"}, {"name": "zcrm_4508195000000230203 מירב", "phone": "-"}, {"name": "zcrm_4508195000000230198 מיכל", "phone": "שטיגליץ"}, {"name": "zcrm_4508195000000230188 מיכל", "phone": "שפירר"}, {"name": "zcrm_4508195000000230187 מיכל", "phone": "יולדת אייר פב"}, {"name": "zcrm_4508195000000230181 מיכאל", "phone": "זמדמל"}, {"name": "zcrm_4508195000000230169 מיטל", "phone": "שרם"}];
+
+// ══ STATE ══
+let SCRIPT_URL = localStorage.getItem('kaitana_script_url') || '';
+let role = ''; // 'admin' | 'agent'
+let agentName = localStorage.getItem('kaitana_agent_name') || '';
+let contacts = [];
+let currentTab = 'pending';
+let selected = new Set();
+let waTemplate = localStorage.getItem('kaitana_template') ||
+  `שלום {{שם}} 😊\nאני הרב שלומי מבית חב״ד נאות פרס.\nאנחנו שמחים להודיע על קייטנה על גלגלים לילדי השכונה!\nפרטים נוספים בקרוב 🎪\nנשמח לשמוע אם זה רלוונטי עבורכם!`;
+
+const COLORS=['#1a56db','#16a34a','#7c3aed','#d97706','#0891b2','#dc2626','#059669','#db2777'];
+const STATUS_CFG = {
+  pending:    {cls:'sb-pending',    label:'⏳ לטיפול'},
+  no_answer:  {cls:'sb-no_answer',  label:'📵 לא ענה'},
+  relevant:   {cls:'sb-relevant',   label:'✅ רלוונטי'},
+  refused:    {cls:'sb-refused',    label:'❌ סירב'},
+  irrelevant: {cls:'sb-irrelevant', label:'🚫 לא רלוונטי'},
+};
+
+function colorFor(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))&0xffffffff;return COLORS[Math.abs(h)%COLORS.length];}
+function initials(n){const p=(n||'').trim().split(' ');return p.length>=2?(p[0][0]||'')+(p[1][0]||''):p[0][0]||'?';}
+function firstName(n){return(n||'').trim().split(' ')[0]||n;}
+function intlPhone(p){const n=p.replace(/\D/g,'');return n.startsWith('0')?'972'+n.slice(1):n;}
+
+// ══ LOGIN ══
+function login(r) {
+  role = r;
+  localStorage.setItem('kaitana_role', r);
+  if (r === 'agent' && !agentName) {
+    agentName = prompt('מה שמך?') || 'טלפנית';
+    localStorage.setItem('kaitana_agent_name', agentName);
+  }
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('hdr').style.display = 'block';
+  document.getElementById('role-badge').textContent = r === 'admin' ? '👨‍💼 שלומי' : '📞 ' + agentName;
+  document.getElementById('role-badge').className = 'role-badge ' + (r === 'admin' ? 'role-admin' : 'role-agent');
+  // Admin only: template + export buttons
+  document.getElementById('tmpl-btn').style.display = r === 'admin' ? 'flex' : 'none';
+  document.getElementById('export-btn').style.display = r === 'admin' ? 'flex' : 'none';
+
+  if (!SCRIPT_URL) { openSheet('sh-setup'); return; }
+  loadData();
+}
+
+// ══ SETUP ══
+function saveSetup() {
+  const url = document.getElementById('setup-url').value.trim();
+  if (!url.startsWith('https://script.google.com')) { toast('⚠️ URL לא תקין'); return; }
+  SCRIPT_URL = url;
+  localStorage.setItem('kaitana_script_url', url);
+  closeSheet('sh-setup');
+  loadData();
+}
+
+// ══ API ══
+async function api(params) {
+  const url = SCRIPT_URL + '?' + new URLSearchParams(params);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('network');
+  return res.json();
+}
+
+function setSyncBar(state, msg) {
+  const el = document.getElementById('sync-bar');
+  el.className = state || '';
+  el.innerHTML = msg || '';
+}
+
+// ══ LOAD ══
+async function loadData() {
+  setSyncBar('syncing', '<span class="spinner"></span> &nbsp;טוען...');
+  try {
+    const data = await api({action:'getAll'});
+    if (!data.length) {
+      // First time – import
+      await importFirst();
+      return;
+    }
+    mergeData(data);
+    render();
+    setSyncBar('ok', '✅ מסונכרן'); setTimeout(()=>setSyncBar('',''),2500);
+  } catch(e) {
+    setSyncBar('error', '⚠️ שגיאת חיבור');
+  }
+}
+
+async function importFirst() {
+  setSyncBar('syncing', '<span class="spinner"></span> &nbsp;מייבא נתונים...');
+  try {
+    await api({action:'importContacts', data: JSON.stringify(RAW_CONTACTS)});
+    await loadData();
+  } catch(e) { setSyncBar('error','⚠️ שגיאה בייבוא'); }
+}
+
+function mergeData(serverData) {
+  // Build map from server
+  const map = {};
+  serverData.forEach(c => map[c.id] = c);
+  contacts = serverData;
+}
+
+// ══ TABS ══
+function switchTab(tab) {
+  currentTab = tab;
+  clearSelection();
+  Object.keys(STATUS_CFG).concat(['pending']).forEach(t => {
+    const el = document.getElementById('tab-'+t);
+    if (el) el.classList.toggle('active', t===tab);
+  });
+  render();
+}
+
+// ══ RENDER ══
+function render() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+
+  // Counts
+  const counts = {pending:0, no_answer:0, relevant:0, refused:0, irrelevant:0};
+  contacts.forEach(c => { if(counts[c.status]!==undefined) counts[c.status]++; });
+
+  Object.keys(counts).forEach(s => {
+    const el = document.getElementById('cnt-'+s);
+    if (el) el.textContent = counts[s];
+    const sel = document.getElementById('st-'+s);
+    if (sel) sel.textContent = counts[s];
+  });
+  document.getElementById('st-total').textContent = contacts.length;
+  document.getElementById('hdr-sub').textContent =
+    `${contacts.length} אנשי קשר • ${counts.relevant} רלוונטי`;
+
+  // Filter
+  let list = contacts.filter(c => {
+    if (role === 'agent' && c.assignedTo !== agentName) return false;
+    const name = (c.name||'').toLowerCase();
+    const phone = (c.phone||'').replace(/\D/g,'');
+    if (q && !name.includes(q) && !phone.includes(q.replace(/\D/g,''))) return false;
+    return c.status === currentTab;
+  });
+
+  const container = document.getElementById('main-list');
+  if (!list.length) {
+    const msgs = {pending:'אין ממתינים',no_answer:'אין להחזיר',relevant:'אין רלוונטיים',refused:'אין סירובים',irrelevant:'אין לא רלוונטיים'};
+    container.innerHTML = `<div class="empty">${msgs[currentTab]||''}</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(c => {
+    const color = colorFor(c.name||'');
+    const ini = initials(c.name);
+    const cfg = STATUS_CFG[c.status] || STATUS_CFG.pending;
+    const isSel = selected.has(c.id);
+
+    // Actions based on role + status
+    let actions = '';
+    // Call + WA always
+    const callBtn = `<button class="act call-b" onclick="callContact('${c.id}')"><span class="bi">📞</span><span>חייג</span></button>`;
+    const waBtn = role==='admin' ? `<button class="act wa-b" onclick="sendWA('${c.id}')"><span class="bi">💬</span><span>שלח</span></button>` : '';
+    const ansBtn = `<button class="act ans-b" onclick="setStatus('${c.id}','relevant')"><span class="bi">✅</span><span>רלוונטי</span></button>`;
+    const noBtn = `<button class="act no-b" onclick="setStatus('${c.id}','no_answer')"><span class="bi">📵</span><span>לא ענה</span></button>`;
+    const refBtn = `<button class="act ref-b" onclick="setStatus('${c.id}','refused')"><span class="bi">❌</span><span>סירב</span></button>`;
+    const irrBtn = `<button class="act irr-b" onclick="setStatus('${c.id}','irrelevant')"><span class="bi">🚫</span><span>לא רלוונטי</span></button>`;
+    const backBtn = `<button class="act back-b" onclick="setStatus('${c.id}','pending')"><span class="bi">↩️</span><span>בטל</span></button>`;
+
+    if (c.status === 'pending' || c.status === 'no_answer') {
+      actions = callBtn + waBtn + ansBtn + noBtn + refBtn + irrBtn;
+    } else {
+      actions = callBtn + waBtn + backBtn;
+    }
+
+    return `<div class="contact-card ${isSel?'sel':''}" id="card-${c.id}">
+      <div class="card-top" onclick="${role==='admin'?`toggleSelect('${c.id}')`:``}">
+        <div class="avatar" style="background:${color}22;color:${color}">${ini}</div>
+        <div class="card-info">
+          <div class="card-name">${c.name||'—'}</div>
+          <div class="card-phone">${c.phone||'—'}</div>
+          <div class="card-meta">
+            <span class="status-badge ${cfg.cls}">${cfg.label}</span>
+            ${c.assignedTo?`<span class="assigned-badge">👤 ${c.assignedTo}</span>`:''}
+            ${c.msgSent?`<span class="msg-badge">💬 נשלח</span>`:''}
+            ${c.updatedAt?`<span style="font-size:11px;color:var(--g400)">${c.updatedAt}</span>`:''}
+          </div>
+        </div>
+      </div>
+      <div class="card-note">
+        <input class="note-input" type="text" placeholder="הערה..." value="${(c.note||'').replace(/"/g,'&quot;')}"
+          onchange="saveNote('${c.id}',this.value)" dir="rtl">
+      </div>
+      <div class="card-actions">${actions}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══ ACTIONS ══
+function getContact(id){ return contacts.find(c=>c.id===id); }
+
+function callContact(id) {
+  const c = getContact(id); if(!c||!c.phone) return;
+  window.location.href = `tel:${c.phone.replace(/\D/g,'')}`;
+}
+
+function sendWA(id) {
+  const c = getContact(id); if(!c||!c.phone) return;
+  const msg = waTemplate.replace(/{{שם}}/g, firstName(c.name));
+  window.open(`https://wa.me/${intlPhone(c.phone)}?text=${encodeURIComponent(msg)}`,'_blank');
+  // mark sent
+  c.msgSent = true;
+  api({action:'updateContact', id:c.id, msgSent:'true', updatedBy: role==='admin'?'שלומי':agentName});
+  render();
+}
+
+async function setStatus(id, status) {
+  const c = getContact(id); if(!c) return;
+  const prev = c.status;
+  c.status = status;
+  render();
+  try {
+    await api({action:'updateContact', id, status, updatedBy: role==='admin'?'שלומי':agentName});
+    toast(STATUS_CFG[status]?.label || 'עודכן');
+  } catch(e) {
+    c.status = prev; render(); toast('⚠️ שגיאה בשמירה');
+  }
+}
+
+async function saveNote(id, note) {
+  const c = getContact(id); if(!c) return;
+  c.note = note;
+  try { await api({action:'updateContact', id, note, updatedBy: role==='admin'?'שלומי':agentName}); }
+  catch(e) { toast('⚠️ הערה לא נשמרה'); }
+}
+
+// ══ SELECTION (admin only) ══
+function toggleSelect(id) {
+  if (role !== 'admin') return;
+  if (selected.has(id)) selected.delete(id);
+  else selected.add(id);
+  updateBulkBar();
+  render();
+}
+
+function clearSelection() {
+  selected.clear();
+  updateBulkBar();
+  render();
+}
+
+function updateBulkBar() {
+  const bar = document.getElementById('bulk-bar');
+  const n = selected.size;
+  if (n === 0) { bar.classList.remove('show'); return; }
+  bar.classList.add('show');
+  document.getElementById('bulk-title').textContent = `${n} נבחרו`;
+}
+
+async function bulkAction(status) {
+  if (!selected.size) return;
+  const ids = [...selected].join(',');
+  try {
+    await api({action:'bulkStatus', ids, status, updatedBy:'שלומי'});
+    contacts.forEach(c => { if(selected.has(c.id)) c.status = status; });
+    toast(`✅ ${selected.size} עודכנו`);
+    clearSelection();
+  } catch(e) { toast('⚠️ שגיאה'); }
+}
+
+function openAssign() { openSheet('sh-assign'); }
+async function confirmAssign() {
+  const name = document.getElementById('agent-name').value.trim();
+  if (!name) { toast('⚠️ יש להזין שם'); return; }
+  const ids = [...selected].join(',');
+  try {
+    await api({action:'assignAgent', ids, agent:name});
+    contacts.forEach(c => { if(selected.has(c.id)) c.assignedTo = name; });
+    toast(`👤 ${selected.size} הוקצו ל${name}`);
+    clearSelection();
+    closeSheet('sh-assign');
+  } catch(e) { toast('⚠️ שגיאה'); }
+}
+
+// ══ TEMPLATE ══
+function openTemplate() {
+  document.getElementById('tmpl-text').value = waTemplate;
+  updatePreview();
+  openSheet('sh-template');
+}
+function updatePreview() {
+  document.getElementById('tmpl-preview').textContent =
+    document.getElementById('tmpl-text').value.replace(/{{שם}}/g,'ישראל');
+}
+function saveTemplate() {
+  waTemplate = document.getElementById('tmpl-text').value;
+  localStorage.setItem('kaitana_template', waTemplate);
+  closeSheet('sh-template');
+  toast('💾 נשמר!');
+}
+
+// ══ EXPORT ══
+async function exportReport() {
+  setSyncBar('syncing','<span class="spinner"></span> &nbsp;מכין דוח...');
+  try {
+    const res = await api({action:'exportReport'});
+    const rows = [Object.keys(res.data[0])];
+    res.data.forEach(r => rows.push(Object.values(r)));
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{wch:20},{wch:15},{wch:14},{wch:25},{wch:12},{wch:12},{wch:16},{wch:10}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'קייטנה');
+    XLSX.writeFile(wb, `קייטנה_${new Date().toLocaleDateString('he-IL').replace(/\//g,'-')}.xlsx`);
+    setSyncBar('ok','✅'); setTimeout(()=>setSyncBar('',''),2000);
+    toast('📊 דוח הורד!');
+  } catch(e) { setSyncBar('error','⚠️'); toast('⚠️ שגיאה'); }
+}
+
+function openSheet(id){document.getElementById(id).classList.add('open');}
+function closeSheet(id){document.getElementById(id).classList.remove('open');}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400);}
+
+// ══ INIT ══
+const savedRole = localStorage.getItem('kaitana_role');
+if (savedRole) login(savedRole);
+</script>
+</body>
+</html>
